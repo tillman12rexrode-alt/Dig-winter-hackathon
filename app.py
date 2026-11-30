@@ -18,5 +18,13 @@ st.markdown("### Research discipline")
 st.write("Separate reported facts, forecasts and assumptions. Compare returns over the same dates with the same dividend treatment. Record the source and period of each number. A high rank or calculated value cannot guarantee a return.")
 st.caption("DIG's process is an educational investing-group workflow, not a claim to reproduce a bank's proprietary models. Options are included in this hackathon brief as a learning lab, outside the group's stock-only investment rules.")
 st.markdown("### Data desk")
-st.info("Source status will appear here when the data layer is connected.")
+from src.data.prices import get_prices
+from src.data.fred import get_fred
+refresh=st.button("Refresh market data",help="External requests run only on request, at most once per 24 hours per cache entry.")
+prices,price_status=get_prices(refresh)
+st.warning(price_status)
+for series in ['DGS3MO','DGS10','DGS2','T10Y2Y','CPIAUCSL','UNRATE','VIXCLS']:
+    _,status=get_fred(series,refresh)
+    st.caption(series+" / "+status)
+st.caption("Prices: Yahoo Finance adjusted daily closes. Macro: FRED API when FRED_API_KEY is set, otherwise official FRED CSV. A refresh can reuse a cache younger than 24 hours; observation dates may be older than retrieval dates.")
 footer()

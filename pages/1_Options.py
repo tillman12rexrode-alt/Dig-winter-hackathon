@@ -14,12 +14,15 @@ ticker=st.selectbox("Underlying",TICKERS)
 spot=float(prices[ticker].iloc[-1]) if not prices.empty else 100.
 hv=float(prices[ticker].pct_change(fill_method=None).tail(252).std()*np.sqrt(252)) if not prices.empty else .2
 st.caption(f"1Y historical volatility: {hv*100:.2f}% / daily adjusted returns, 252 trading days. Spot defaults to the latest daily adjusted close; override with an executable quote.")
+from src.data.fred import risk_free
+rate,rate_status=risk_free()
+st.caption("DGS3MO / "+rate_status+" / Treasury yield used as a continuous-rate proxy; editable below.")
 c=st.columns(6)
 s=c[0].number_input("Spot price ($)",min_value=.01,value=spot,key=f"spot_{ticker}")
 k=c[1].number_input("Strike ($)",min_value=.01,value=100.)
 days=c[2].number_input("Days to expiry",min_value=1,value=365)
 v=c[3].number_input("Volatility (%)",min_value=.01,max_value=500.,value=20.)/100
-r=c[4].number_input("Risk-free rate (%)",min_value=-10.,max_value=100.,value=5.)/100
+r=c[4].number_input("Risk-free rate (%)",min_value=-10.,max_value=100.,value=round(rate*100,3))/100
 kind=c[5].selectbox("Option type",["call","put"])
 t=days/365
 p=price(s,k,t,r,v,kind); g=greeks(s,k,t,r,v,kind)
