@@ -1,4 +1,6 @@
-# DIG Research
+# DIG
+
+**Dig beneath the price.**
 
 A compact, local research desk for learning Market → Sector → Stock → Price. Built in Streamlit with SQLite and Plotly. The options laboratory is the centrepiece; no brokerage integration, trading signals, or buy/sell recommendations are included.
 
@@ -76,3 +78,7 @@ See `VERIFICATION.md` for the exact checks and limitations. Tests cover textbook
 5. Portfolio: default holdings, concentration checks and correlations.
 
 Research and educational tool. Not investment advice. Not a recommendation to buy or sell any security.
+
+## DIG design
+
+The app opens on a branded home page with direct research entry points. The shared design uses dark neutral surfaces, a restrained sage accent, Manrope typography and IBM Plex Mono for numbers. Fonts and the original mining illustration are bundled locally, including font licenses, so the presentation also works offline. See `docs/DESIGN.md` for the asset prompt and design decisions.

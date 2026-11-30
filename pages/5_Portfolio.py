@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from src.ui.components import header,footer,chart
+from src.ui.components import header,footer,chart,source_note
 from src.data.prices import get_prices
 from src.data.sec import get_fundamentals
 from src.data.fred import risk_free
@@ -11,7 +11,7 @@ from src.data.universe import STOCKS,SECTORS
 from src.quant.fundamentals import stock_metrics
 from src.quant.portfolio import validate_holdings,compliance
 header('Portfolio & rules','A paper allocation workspace / check concentration before a pitch')
-prices,status=get_prices();st.warning(status)
+prices,status=get_prices();source_note(status)
 if prices.empty: footer();st.stop()
 st.caption('Weights are percentages of total portfolio value. Unallocated weight remains cash. Edits apply to this browser session only; no trades are placed.')
 if 'holdings' not in st.session_state: st.session_state.holdings=pd.DataFrame({'ticker':['AAPL','JPM','XOM','JNJ'],'weight':[20.,20.,20.,20.]})

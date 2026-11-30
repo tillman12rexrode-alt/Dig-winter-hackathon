@@ -2,13 +2,13 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from src.ui.components import header,footer,chart
+from src.ui.components import header,footer,chart,source_note
 from src.data.prices import get_prices
 from src.data.universe import SECTORS,MEMBERS
 from src.quant.sector_score import score_sectors
 from src.quant.metrics import risk,total_return
 header("Sector screener", "11 sectors / four transparent signals / one research shortlist")
-prices,status=get_prices();st.warning(status,icon="⚠️")
+prices,status=get_prices();source_note(status)
 if prices.empty: footer();st.stop()
 frame=score_sectors(prices)
 c=st.columns(4)
@@ -18,10 +18,11 @@ view=frame[['Rank','Sector','Composite','Momentum_z','Relative_strength_z','Brea
 # Color cells without requiring a separate plotting dependency.
 def tint(value: float) -> str:
     """Style signed component values without implying a trade recommendation."""
-    return 'color: #50d6b0' if value>0 else 'color: #ef9292' if value<0 else ''
+    return 'color: #c7d9a0' if value>0 else 'color: #d99a91' if value<0 else ''
+view=view.rename(columns={'Momentum_z':'Momentum z','Relative_strength_z':'Strength z','Breadth_z':'Breadth z','Volatility_z':'Volatility z'})
 st.dataframe(view.style.format({x:'{:.2f}' for x in view.select_dtypes('float').columns}).map(tint,subset=['Composite']),height=425,width='stretch')
 left,right=st.columns([1,1.7])
-with left: chart(px.bar(frame.reset_index(),x='Composite',y='Sector',orientation='h',color='Composite',color_continuous_scale=['#c76d79','#263344','#50d6b0']),"Composite ranking")
+with left: chart(px.bar(frame.reset_index(),x='Composite',y='Sector',orientation='h',color='Composite',color_continuous_scale=['#c48a83','#2b3225','#c7d9a0']),"Composite ranking")
 with right:
     data=prices[list(SECTORS)].tail(253);chart(px.line(data/data.iloc[0]*100),"Sector performance / rebased to 100")
 st.subheader("Inside the sector")

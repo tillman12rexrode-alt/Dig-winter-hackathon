@@ -4,12 +4,12 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from src.quant.options import price, greeks, implied_vol, payoff
-from src.ui.components import header, footer, chart
+from src.ui.components import header, footer, chart, source_note
 header("Options laboratory", "European pricing / sensitivity analysis / expiry scenarios")
 st.caption("Black-Scholes assumes constant volatility and rates, no dividends, and European exercise. All values are per share; a typical US equity contract represents 100 shares.")
 from src.data.prices import get_prices
 from src.data.universe import TICKERS
-prices,status=get_prices();st.warning(status)
+prices,status=get_prices();source_note(status)
 ticker=st.selectbox("Underlying",TICKERS)
 spot=float(prices[ticker].iloc[-1]) if not prices.empty else 100.
 hv=float(prices[ticker].pct_change(fill_method=None).tail(252).std()*np.sqrt(252)) if not prices.empty else .2
@@ -40,7 +40,7 @@ with left:
     st.caption("Brent root solver / compare a market premium with the same strike and expiry.")
 with right:
     spots=np.linspace(s*.45,s*1.55,100)
-    fig=go.Figure(go.Scatter(x=spots,y=[price(x,k,t,r,v,kind) for x in spots],name="Model value",line_color="#50d6b0"))
+    fig=go.Figure(go.Scatter(x=spots,y=[price(x,k,t,r,v,kind) for x in spots],name="Model value",line_color="#c7d9a0"))
     fig.update_xaxes(title="Underlying spot ($)");fig.update_yaxes(title="Option price ($)")
     chart(fig,"Price sensitivity")
 a,b=st.columns(2)
@@ -51,7 +51,7 @@ with a:
 with b:
     profit=payoff(spots,[dict(kind=kind,qty=1,strike=k,premium=p)],s)
     fig=go.Figure(go.Scatter(x=spots,y=profit,name="Long option profit",fill="tozeroy"))
-    fig.add_hline(y=0,line_color="#8a99ad")
+    fig.add_hline(y=0,line_color="#9ba591")
     be=k+p if kind=='call' else k-p
     if be>=0: fig.add_vline(x=be,line_dash="dot",annotation_text=f"Breakeven ${be:.2f}")
     fig.update_xaxes(title="Stock price at expiry ($)");fig.update_yaxes(title="Profit / loss per share ($)")

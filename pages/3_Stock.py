@@ -3,14 +3,14 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from src.ui.components import header,footer,chart
+from src.ui.components import header,footer,chart,source_note
 from src.data.prices import get_prices
 from src.data.sec import get_fundamentals
 from src.data.fred import risk_free
 from src.data.universe import STOCKS,SECTORS,MEMBERS
 from src.quant.fundamentals import stock_metrics,peer_percentile,METRICS
 header('Stock research','Price history, business fundamentals and risk in one view')
-prices,status=get_prices();st.warning(status)
+prices,status=get_prices();source_note(status)
 if prices.empty: footer();st.stop()
 a,b=st.columns([2,3]);ticker=a.selectbox('Company ticker',list(STOCKS));window=b.radio('Chart range',['1M','3M','6M','1Y','5Y'],horizontal=True,index=3)
 st.caption(f'{SECTORS[STOCKS[ticker]]} / {ticker} / adjusted close through {prices.index[-1].date()}')
@@ -22,7 +22,7 @@ for length in [50,200]: fig.add_scatter(x=segment.index,y=p.rolling(length).mean
 fig.update_yaxes(title='Rebased to 100 / adjusted prices');chart(fig,'Performance against SPY')
 st.caption('Both price series are independently rebased at the selected start date. Moving averages use prior history and the stock’s same rebasing factor.')
 refresh=st.button('Refresh SEC filings',help='Fetch the fixed universe, cached for 24 hours. May take up to several minutes on a slow connection.')
-facts,fstatus=get_fundamentals(refresh);st.warning(fstatus)
+facts,fstatus=get_fundamentals(refresh);source_note(fstatus)
 rf,rstatus=risk_free();st.caption('Sharpe risk-free proxy / DGS3MO / '+rstatus)
 values=stock_metrics(ticker,prices,facts,rf)
 peers={peer:stock_metrics(peer,prices,facts,rf) for peer in MEMBERS[STOCKS[ticker]] if peer!=ticker}
@@ -34,7 +34,7 @@ for group,metrics in METRICS.items():
         value=values[name];pct,count=peer_percentile(value,[x[name] for x in peers.values()])
         with cols[i%4]:
             st.metric(name,f'{value:,.2f}' if np.isfinite(value) else 'N/A',help=definition)
-            color='#50d6b0' if pct>=50 else '#ef9292'
+            color='#c7d9a0' if pct>=50 else '#d99a91'
             if np.isfinite(pct): st.markdown(f'<span style="color:{color};font-size:12px">Percentile {pct:.0f} · {count} peers</span>',unsafe_allow_html=True)
             else: st.caption(f'Percentile unavailable / {count} valid peers')
 with st.expander('Filing provenance and reporting periods'):
