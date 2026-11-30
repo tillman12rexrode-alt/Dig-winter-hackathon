@@ -20,7 +20,7 @@ def parse_facts(payload: dict,ticker: str) -> list[dict]:
     rows=[]
     for metric,tags in TAGS.items():
         candidates=[]
-        for tag in tags:
+        for priority,tag in enumerate(tags):
             concept=payload.get('facts',{}).get('us-gaap',{}).get(tag) or payload.get('facts',{}).get('dei',{}).get(tag,{})
             unit='USD/shares' if metric=='eps' else 'shares' if metric=='shares' else 'USD'
             facts=concept.get('units',{}).get(unit,[])
@@ -33,9 +33,9 @@ def parse_facts(payload: dict,ticker: str) -> list[dict]:
                     if not 330<=duration<=380: continue
                 valid.append(f)
             if valid:
-                for f in valid: candidates.append({**f,'tag':tag})
+                for f in valid: candidates.append({**f,'tag':tag,'priority':priority})
         if not candidates: continue
-        frame=pd.DataFrame(candidates).sort_values(['end','filed']).drop_duplicates('end',keep='last').tail(2)
+        frame=pd.DataFrame(candidates).sort_values(['end','priority','filed'],ascending=[True,False,True]).drop_duplicates('end',keep='last').tail(2)
         for f in frame.to_dict('records'):
             rows.append(dict(ticker=ticker,metric=metric,value=float(f['val']),period=f['end'],filed=f['filed'],tag=f['tag'],accession=f['accn'],cik=str(payload['cik']),source='SEC companyfacts'))
     return rows

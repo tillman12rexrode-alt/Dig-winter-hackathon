@@ -17,17 +17,17 @@ st.caption(f"1Y historical volatility: {hv*100:.2f}% / daily adjusted returns, 2
 from src.data.fred import risk_free
 rate,rate_status=risk_free()
 st.caption("DGS3MO / "+rate_status+" / Treasury yield used as a continuous-rate proxy; editable below.")
-c=st.columns(6)
+c=st.columns(3)+st.columns(3)
 s=c[0].number_input("Spot price ($)",min_value=.01,value=spot,key=f"spot_{ticker}")
-k=c[1].number_input("Strike ($)",min_value=.01,value=100.)
+k=c[1].number_input("Strike ($)",min_value=.01,value=round(spot,2),key=f"strike_{ticker}")
 days=c[2].number_input("Days to expiry",min_value=1,value=365)
-v=c[3].number_input("Volatility (%)",min_value=.01,max_value=500.,value=20.)/100
+v=c[3].number_input("Volatility (%)",min_value=.01,max_value=500.,value=round(hv*100,2),key=f"vol_{ticker}")/100
 r=c[4].number_input("Risk-free rate (%)",min_value=-10.,max_value=100.,value=round(rate*100,3))/100
 kind=c[5].selectbox("Option type",["call","put"])
 t=days/365
 p=price(s,k,t,r,v,kind); g=greeks(s,k,t,r,v,kind)
 helptext={'delta':'Price change for a $1 move in the stock.','gamma':'Change in delta for a $1 stock move.','vega':'Price change for a one percentage point volatility rise.','theta':'Price change for one calendar day passing.','rho':'Price change for a one percentage point rate rise.'}
-cols=st.columns(6);cols[0].metric("Theoretical price",f"${p:.3f}")
+cols=st.columns(3)+st.columns(3);cols[0].metric("Theoretical price",f"${p:.3f}")
 for col,(name,val) in zip(cols[1:],g.items()): col.metric(name.title(),f"{val:.4f}",help=helptext[name])
 parity=price(s,k,t,r,v)-price(s,k,t,r,v,'put')-(s-k*np.exp(-r*t))
 st.caption(f"Put-call parity ✓ / residual {parity:.2e} / C − P = S − K exp(−rT)")

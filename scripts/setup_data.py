@@ -15,6 +15,13 @@ def main() -> None:
     else: data,status=get_prices()
     if not data.empty:
         cache.write('prices',{'rows':data.reset_index(names='date').assign(date=lambda d:d.date.dt.strftime('%Y-%m-%d')).to_dict('records'),'source':'Yahoo Finance / adjusted close'})
+    from src.data.fred import get_fred, SERIES
+    from src.data.sec import get_fundamentals
+    for name in SERIES:
+        series,_=get_fred(name)
+        if len(series): cache.write('fred_'+name,{'rows':series.rename('value').rename_axis('date').reset_index().assign(date=lambda d:d.date.dt.strftime('%Y-%m-%d')).to_dict('records'),'source':'FRED seed observations'})
+    facts,_=get_fundamentals()
+    if not facts.empty: cache.write('fundamentals',{'rows':facts.to_dict('records')})
     print(status);print(f'Price coverage: {len(data)} dates × {len(data.columns)} tickers')
     if data.empty: raise SystemExit('No price data could be loaded')
 if __name__=='__main__': main()

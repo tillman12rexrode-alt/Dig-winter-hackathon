@@ -35,7 +35,7 @@ for group,metrics in METRICS.items():
         with cols[i%4]:
             st.metric(name,f'{value:,.2f}' if np.isfinite(value) else 'N/A',help=definition)
             color='#50d6b0' if pct>=50 else '#ef9292'
-            if np.isfinite(pct): st.markdown(f'<span style="color:{color};font-size:12px">{pct:.0f}th percentile · {count} peers</span>',unsafe_allow_html=True)
+            if np.isfinite(pct): st.markdown(f'<span style="color:{color};font-size:12px">Percentile {pct:.0f} · {count} peers</span>',unsafe_allow_html=True)
             else: st.caption(f'Percentile unavailable / {count} valid peers')
 with st.expander('Filing provenance and reporting periods'):
     if not facts.empty:
