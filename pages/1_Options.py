@@ -7,8 +7,15 @@ from src.quant.options import price, greeks, implied_vol, payoff
 from src.ui.components import header, footer, chart
 header("Options laboratory", "European pricing / sensitivity analysis / expiry scenarios")
 st.caption("Black-Scholes assumes constant volatility and rates, no dividends, and European exercise. All values are per share; a typical US equity contract represents 100 shares.")
+from src.data.prices import get_prices
+from src.data.universe import TICKERS
+prices,status=get_prices();st.warning(status)
+ticker=st.selectbox("Underlying",TICKERS)
+spot=float(prices[ticker].iloc[-1]) if not prices.empty else 100.
+hv=float(prices[ticker].pct_change(fill_method=None).tail(252).std()*np.sqrt(252)) if not prices.empty else .2
+st.caption(f"1Y historical volatility: {hv*100:.2f}% / daily adjusted returns, 252 trading days. Spot defaults to the latest daily adjusted close; override with an executable quote.")
 c=st.columns(6)
-s=c[0].number_input("Spot price ($)",min_value=.01,value=100.)
+s=c[0].number_input("Spot price ($)",min_value=.01,value=spot,key=f"spot_{ticker}")
 k=c[1].number_input("Strike ($)",min_value=.01,value=100.)
 days=c[2].number_input("Days to expiry",min_value=1,value=365)
 v=c[3].number_input("Volatility (%)",min_value=.01,max_value=500.,value=20.)/100
