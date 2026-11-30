@@ -9,7 +9,7 @@ We are three UC Santa Cruz students building DIG around monthly stock pitches, 2
 ## What it does
 The options laboratory prices European calls and puts, explains all five Greeks, solves implied volatility and plots multi-leg expiry profit. A dated FRED Treasury rate feeds the model, and every assumption stays editable.
 
-The sector screener compares 11 sectors with a transparent weighted z-score. Stock research combines price charts with annual SEC filing ratios and a small peer comparison. The macro page shows rates, inflation, unemployment and volatility. The portfolio page checks concentration and estimates historical risk for a hypothetical allocation. The home page explains our Market → Sector → Stock → Price workflow.
+The sector screener compares 11 sectors with a transparent weighted z-score. Stock research combines price charts with annual SEC filing ratios and a small peer comparison. The macro page shows rates, inflation, unemployment and volatility. The portfolio page checks concentration and estimates historical risk for a hypothetical allocation. The home dashboard explains our Market → Sector → Stock → Price workflow and shows a research basket, sector performance and saved watchlists. A configurable stock screener exposes 48 metrics plus price, while Chart studio compares assets, technical indicators, macro series and safe arithmetic formulas. Named watchlists, screens, layouts and paper portfolios persist locally. Company tables export to CSV/Excel and snapshots export to branded PDFs.
 
 ## How we built it
 We used Python, Streamlit, Plotly and SQLite. The options formulas are pure Python functions using SciPy's normal distribution and Brent root solver. Sector scores combine momentum, relative strength, sample breadth and a volatility penalty.
@@ -26,7 +26,7 @@ SEC requests need a contact User-Agent and throttling. One company failed the fi
 An implied-volatility solver needs a valid bracket. Prices at arbitrage boundaries and extreme options can have no stable answer, so the lab reports that condition instead of returning a misleading number. We also tested the whole app with network connections forbidden and an empty cache.
 
 ## Accomplishments that we're proud of
-The options engine passes textbook-value and put-call-parity tests. The demo has real dated prices, all seven FRED series, and annual SEC observations for 40 companies. Filing-backed values retain their tags, periods and accession IDs. We also expose the limits: small peer samples, a breadth proxy, annual rather than LTM metrics, and dated-share market-cap estimates.
+The options engine passes textbook-value and put-call-parity tests. The demo has real dated prices, all eight FRED series, and annual SEC observations for 40 companies. Filing-backed values retain their tags, periods and accession IDs. We also expose the limits: small peer samples, a breadth proxy, annual rather than LTM metrics, and dated-share market-cap estimates.
 
 ## What we learned
 A number without its period and definition is easy to misuse. A good research interface needs to show uncertainty and missing coverage as clearly as it shows a score. We also learned that an offline dataset is part of the product, not just a backup for the presentation.
@@ -35,4 +35,4 @@ A number without its period and definition is easy to misuse. A good research in
 Point-in-time fundamentals from SEC bulk quarterly datasets, a 15-year test of the sector ranking, more complete sector membership, news sentiment and row-level security for multiple users. Those are future work, not capabilities claimed by this submission.
 
 ## Built-with tags
-python, streamlit, sqlite, pandas, numpy, scipy, plotly, sec-edgar-api, fred-api, yfinance, black-scholes, pytest
+python, streamlit, sqlite, pandas, numpy, scipy, plotly, sec-edgar-api, fred-api, yfinance, black-scholes, pytest, reportlab, openpyxl

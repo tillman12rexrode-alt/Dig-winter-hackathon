@@ -1,21 +1,26 @@
 # 90-second screen recording
 
-Before recording, run `streamlit run app.py`. Keep the default cached dataset. Open **Options** from the sidebar. No live refresh is necessary.
+Run `streamlit run app.py`. Use cached data; no refresh or account setup is necessary. Start in **Options lab**.
 
-**0–25 seconds / Options**
-Show the dated DGS3MO rate and editable spot, strike, expiry and volatility. Say: “This is our options lab. The Treasury rate comes from FRED; the assumptions remain visible.” Point to the theoretical premium and five Greeks. Change Option type to put. Scroll to implied volatility and the payoff chart. Select **Bull call spread** in Strategy preset and show the combined net-premium payoff. “These are European model values, not trade recommendations.”
+**0–20 seconds / Options lab**
+Show the dated Treasury input, editable assumptions, model premium and five Greeks. Switch to a put, then show the bull-call-spread payoff. “These are European model values with visible assumptions.”
 
-**25–42 seconds / Sectors**
-Click **Sectors**. Show the 11 ranked ETFs and component z-scores. “We combine momentum, relative strength, sample breadth and a volatility penalty.” Scroll to the sector selector and choose Technology (XLK). Point to the small member table. “Breadth is a demo-universe proxy, not every stock in the ETF.”
+**20–32 seconds / Dashboard**
+Show DIG's light research dashboard, ticker cards, basket chart and saved watchlist. Expand the Market → Sector → Stock → Price explanation. “Dig beneath the price: work through the market, sector, company and valuation.”
 
-**42–58 seconds / Stock**
-Click **Stock**, keep AAPL and choose 1Y. Show SPY and the moving averages. Scroll to the ratios and hover a metric help icon. “We retain annual reporting periods and show missing values honestly.” Open Filing provenance to show a source accession.
+**32–47 seconds / Stock screener**
+Select Lower volatility, inspect the 15 matches, change a numeric rule and pick table columns. Use Add to watchlist. “The screener combines valuation, quality, momentum and risk metrics from our dated dataset.”
 
-**58–72 seconds / Macro**
-Click **Macro**. Show the latest-versus-prior-year Treasury curve and the inversion flag. “Each FRED series has its own observation date.”
+**47–58 seconds / Watchlists**
+Open a saved list, show notes, configurable columns and snapshot conditions. “Research lists stay saved on this computer. Conditions evaluate the current snapshot.”
 
-**72–85 seconds / Portfolio**
-Click **Portfolio**. Change AAPL's weight from 20 to 30. Point to the failed 25% position check, then restore 20. “The unused allocation is cash. These checks support a pitch; they do not place trades.”
+**58–72 seconds / Company snapshot**
+Use Cmd/Ctrl+K to open MSFT. Show Overview, Financials and Sources. Point to a missing value and an SEC accession. Show the PDF and table exports. “Reporting periods and source links stay attached.”
+
+**72–85 seconds / Chart studio**
+Compare AAPL with SPY, add SMA 50 and RSI 14, then show the custom formula builder. “We can explore relationships without hiding the calculation.”
 
 **85–90 seconds / Close**
-Point to the cached-data notice and disclaimer. “DIG is a research and learning tool. The data and calculations work offline, and the decision still requires our research and vote.”
+Point to the cached-data date and research disclaimer. “DIG is a research and learning workspace. Our thesis, written rules and group vote still drive the decision.”
+
+For a longer demo, show sector component scores, the FRED macro dashboard and editable portfolio concentration checks.

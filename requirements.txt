@@ -7,3 +7,6 @@ pytest==9.0.3
 python-dotenv==1.2.1
 requests==2.34.2
 yfinance==1.4.1
+
+reportlab==4.5.1
+openpyxl==3.1.5

@@ -1,0 +1,85 @@
+{
+  "profile_version": "1.0",
+  "source": {
+    "label": "User-supplied light stock dashboard screenshot",
+    "kind": "image",
+    "ownership": "unknown"
+  },
+  "jobs": [
+    "composition",
+    "grid",
+    "spacing",
+    "color",
+    "restraint"
+  ],
+  "observations": [
+    {
+      "dimension": "lighting",
+      "evidence": "White cards have subtle neutral edge shadows.",
+      "interpretation": "Use low-contrast separation rather than dramatic lighting.",
+      "confidence": 0.95
+    },
+    {
+      "dimension": "palette",
+      "evidence": "Blue accents sit within a mostly white and pale gray interface.",
+      "interpretation": "Reserve color for selection, chart emphasis and signed data.",
+      "confidence": 0.95
+    },
+    {
+      "dimension": "texture",
+      "evidence": "Surfaces are flat and smooth.",
+      "interpretation": "Avoid decorative textures in analytical views.",
+      "confidence": 0.95
+    },
+    {
+      "dimension": "geometry",
+      "evidence": "A narrow sidebar leads to four ticker cards and a large chart beside a watchlist.",
+      "interpretation": "Establish a stable grid with unequal panel emphasis.",
+      "confidence": 0.95
+    },
+    {
+      "dimension": "mood",
+      "evidence": "Compact labels and clear numeric values dominate the screen.",
+      "interpretation": "Make research feel calm, precise and usable.",
+      "confidence": 0.95
+    }
+  ],
+  "signature": {
+    "restraint": 90,
+    "contrast": 65,
+    "density": 60
+  },
+  "rules": [
+    {
+      "job": "composition",
+      "rule": "Place the primary performance chart beside a narrower saved watchlist.",
+      "evidence": "The reference has an asymmetric main chart and right rail.",
+      "strength": "high",
+      "transferable": true
+    },
+    {
+      "job": "color",
+      "rule": "Keep surfaces white and use one blue accent for navigation and charts.",
+      "evidence": "Pale neutral canvas, white cards and blue chart line.",
+      "strength": "high",
+      "transferable": true
+    }
+  ],
+  "anti_rules": [
+    "Do not reproduce TailAdmin identity or sample financial values.",
+    "Avoid ornamental gradients, oversized marketing heroes and unrelated admin modules."
+  ],
+  "similarity_guard": {
+    "copy_risk": "low",
+    "protected_elements": [
+      "Reference brand identity",
+      "Reference example values"
+    ],
+    "must_transform": [
+      "DIG identity",
+      "Research navigation",
+      "Actual dated dataset and workflows"
+    ]
+  },
+  "confidence": 0.95
+}

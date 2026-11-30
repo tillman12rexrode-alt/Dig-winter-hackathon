@@ -35,3 +35,35 @@ def test_sector_and_stock_selectors():
         assert not app.exception
     app.selectbox[0].select('XOM').run()
     assert not app.exception
+
+def test_screener_presets_and_watchlist_creation():
+    from src.data.workspace import load_items
+    app=AppTest.from_file('pages/6_Screener.py').run(timeout=30)
+    initial=len(app.dataframe[1].value) if len(app.dataframe)>1 else None
+    app.selectbox[0].select('Lower volatility').run()
+    assert not app.exception
+    # The filter table is the first data editor; the results are the next dataframe.
+    result=app.dataframe[1].value
+    if len(result): assert (result['Annual volatility (%)']<25).all()
+    app=AppTest.from_file('pages/7_Watchlists.py').run(timeout=30)
+    app.text_input[0].set_value('Test research')
+    app.multiselect[0].set_value(['AAPL','MSFT'])
+    create=next(b for b in app.button if b.label=='Create watchlist')
+    create.click().run()
+    assert not app.exception
+    assert load_items('watchlist')['Test research']['tickers']==['AAPL','MSFT']
+
+def test_all_cash_saved_allocation():
+    from src.data.workspace import save_item
+    save_item('portfolio','Cash only',{'holdings':[]})
+    app=AppTest.from_file('pages/5_Portfolio.py').run(timeout=30)
+    app.selectbox[0].select('Cash only').run()
+    assert not app.exception
+    cash=next(m for m in app.metric if m.label=='Cash weight')
+    assert cash.value=='100.0%'
+
+def test_command_palette_opens():
+    app=AppTest.from_file('app.py').run(timeout=30)
+    app.button(key='command_search').click().run()
+    assert not app.exception
+    assert any(s.label=='Search' for s in app.selectbox)

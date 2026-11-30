@@ -1,56 +1,78 @@
-"""Shared DIG identity, navigation and research presentation."""
+"""Shared light fintech workspace, navigation and research presentation."""
 from base64 import b64encode
 from pathlib import Path
 from html import escape
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[2]
-DISCLAIMER = "Research and educational tool. Not investment advice. Not a recommendation to buy or sell any security."
+DISCLAIMER = 'Research and educational tool. Not investment advice. Not a recommendation to buy or sell any security.'
+PAGES=[('/', 'Dashboard',''),('/Screener','Stock screener','Stock screener'),('/Sectors','Sector rotation','Sector screener'),('/Stock','Company snapshot','Stock research'),('/Watchlists','Watchlists','Watchlists'),('/Charts','Chart studio','Chart studio'),('/Portfolio','Portfolio','Portfolio & rules'),('/Macro','Macro dashboard','Macro dashboard'),('/Options','Options lab','Options laboratory')]
 
-def stylesheet() -> str:
-    """Load project-local typography and styles without external requests."""
-    fonts = []
-    for name, family, weights in [('body', 'DIG Sans', [400,500,600,700,800]), ('mono', 'DIG Mono', [400,500])]:
-        for path, weight in zip(sorted((ROOT / 'assets/fonts').glob(f'{name}-*.ttf')), weights):
-            encoded = b64encode(path.read_bytes()).decode()
+@st.cache_data(show_spinner=False)
+def font_faces() -> str:
+    """Bundle local licensed fonts without runtime external font requests."""
+    fonts=[]
+    for name,family,weights in [('body','DIG Sans',[400,500,600,700,800]),('mono','DIG Mono',[400,500])]:
+        for path,weight in zip(sorted((ROOT/'assets/fonts').glob(f'{name}-*.ttf')),weights):
+            encoded=b64encode(path.read_bytes()).decode()
             fonts.append(f"@font-face{{font-family:'{family}';src:url(data:font/ttf;base64,{encoded}) format('truetype');font-weight:{weight};font-style:normal;font-display:swap}}")
-    return '\n'.join(fonts) + (ROOT / 'assets/styles.css').read_text()
+    return '\n'.join(fonts)
 
-def header(title: str, subtitle: str, home: bool = False) -> None:
-    """Render DIG navigation and a compact research page heading."""
-    st.set_page_config(page_title=f"{'Home' if home else title} | DIG", page_icon='D', layout='wide')
-    st.markdown(f'<style>{stylesheet()}</style>', unsafe_allow_html=True)
+@st.dialog('Search stocks, ETFs or tools')
+def command_palette() -> None:
+    """Offer keyboard-searchable stock/function navigation with a native shortcut."""
+    from src.quant.research import COMPANIES
+    from src.data.universe import TICKERS,SECTORS
+    choices={f'{ticker} · {COMPANIES[ticker][0] if ticker in COMPANIES else SECTORS.get(ticker,"S&P 500")+" ETF"}':('pages/3_Stock.py' if ticker in COMPANIES else 'pages/8_Charts.py',ticker) for ticker in TICKERS}
+    files={'/':'app.py','/Screener':'pages/6_Screener.py','/Sectors':'pages/2_Sectors.py','/Stock':'pages/3_Stock.py','/Watchlists':'pages/7_Watchlists.py','/Charts':'pages/8_Charts.py','/Portfolio':'pages/5_Portfolio.py','/Macro':'pages/4_Macro.py','/Options':'pages/1_Options.py'}
+    choices.update({f'Tool · {label}':(files[route],None) for route,label,_ in PAGES})
+    selected=st.selectbox('Search',list(choices),index=None,placeholder='Type a company, ticker or function')
+    if st.button('Open',type='primary',disabled=selected is None):
+        path,ticker=choices[selected]
+        st.switch_page(path,query_params={'ticker':ticker} if ticker else None)
+    st.caption('Cmd/Ctrl+K opens this search from any page. All listed symbols are in the cached demo universe.')
+
+def header(title: str,subtitle: str,home: bool=False) -> None:
+    """Render the shared navigation and the keyboard-driven search bar."""
+    st.set_page_config(page_title=f'{"Dashboard" if home else title} | DIG',page_icon='D',layout='wide')
+    st.markdown(f'<style>{font_faces()+(ROOT/"assets/styles.css").read_text()}</style>',unsafe_allow_html=True)
     with st.sidebar:
-        st.markdown('<div class="dig-brand">DIG<span>.</span></div><div class="brand-caption">Dig beneath the price.</div>', unsafe_allow_html=True)
-        links = []
-        for route, label, page_title in [('/', 'Home', ''), ('/Sectors', 'Sector screener', 'Sector screener'), ('/Stock', 'Stock research', 'Stock research'), ('/Options', 'Options lab', 'Options laboratory'), ('/Macro', 'Macro', 'Macro dashboard'), ('/Portfolio', 'Portfolio', 'Portfolio & rules')]:
-            active = home if route == '/' else title == page_title
-            current = ' aria-current="page"' if active else ''
+        st.markdown('<div class="dig-brand"><span class="brand-mark">D</span>DIG</div><div class="brand-caption">Dig beneath the price.</div>',unsafe_allow_html=True)
+        links=[]
+        for i,(route,label,page_title) in enumerate(PAGES):
+            if i==0: links.append('<div class="nav-section">WORKSPACE</div>')
+            if i==2: links.append('<div class="nav-section">RESEARCH</div>')
+            active=home if route=='/' else title==page_title
+            current=' aria-current="page"' if active else ''
             links.append(f'<a href="{route}" target="_self"{current}>{label}</a>')
-        st.markdown('<nav class="dig-nav" aria-label="Research navigation">' + ''.join(links) + '</nav>', unsafe_allow_html=True)
-        st.markdown('<div class="sidebar-note">Independent thinking.<br>Evidence first.</div>', unsafe_allow_html=True)
+        st.markdown('<nav class="dig-nav" aria-label="Research navigation">'+''.join(links)+'</nav>',unsafe_allow_html=True)
+        st.markdown('<div class="sidebar-note">Local research workspace<br>Daily prices · Annual filings<br>Saved lists stay on this computer.</div>',unsafe_allow_html=True)
+    a,b=st.columns([4,1])
+    with a:
+        if st.button('Search stocks, ETFs or tools',icon=':material/search:',shortcut='Mod+K',width='stretch',key='command_search'):
+            command_palette()
+    b.markdown('<div class="topbar-note">DIG Investing</div>',unsafe_allow_html=True)
     if not home:
-        st.markdown('<div class="workspace-label">DIG / Research workspace</div>', unsafe_allow_html=True)
         st.title(title)
         st.caption(subtitle)
 
 def source_note(status: str) -> None:
-    """Keep dataset provenance visible without a full-size warning banner."""
-    st.markdown(f'<div class="source-note">{escape(status)}</div>', unsafe_allow_html=True)
+    """Keep source dates visible without an oversized data warning banner."""
+    st.markdown(f'<div class="source-note">{escape(status)}</div>',unsafe_allow_html=True)
 
 def footer() -> None:
-    """Show the mandatory educational disclaimer."""
-    st.markdown(f'<div class="foot">DIG Investing<br>{DISCLAIMER}</div>', unsafe_allow_html=True)
+    """Display the educational scope on every research screen."""
+    st.markdown(f'<div class="foot">DIG Investing · Local research workspace<br>{DISCLAIMER}</div>',unsafe_allow_html=True)
 
-def chart(fig, title: str = '') -> None:
-    """Apply the same restrained financial chart styling throughout the app."""
-    fig.update_layout(template='plotly_dark', title=dict(text=title,font=dict(size=14)), paper_bgcolor='#101210', plot_bgcolor='#101210', font=dict(color='#b9c3af',family='Arial',size=11), colorway=['#c7d9a0','#8eacb8','#c99c77','#9994a9'], margin=dict(l=25,r=20,t=45,b=30), legend=dict(orientation='h',y=-.2), hovermode='x unified')
-    palette = ['#c7d9a0','#8eacb8','#c99c77','#9994a9','#91b8a0','#b9b39c','#8f9e8a','#aa8f95','#b8c6ba','#9d997a','#789a9e']
-    for index, trace in enumerate(fig.data):
-        if trace.type == 'scatter':
-            trace.line.color = palette[index % len(palette)]
-        elif trace.type == 'pie':
-            trace.marker.colors = palette
-    fig.update_xaxes(gridcolor='#282e24',zerolinecolor='#384032')
-    fig.update_yaxes(gridcolor='#282e24',zerolinecolor='#384032')
-    st.plotly_chart(fig, width='stretch')
+def chart(fig,title: str='') -> None:
+    """Use white financial charts, blue emphasis and consistent series colours."""
+    palette=['#465fff','#12b76a','#0ba5ec','#f79009','#9b8afb','#ee7094','#6172f3','#6b9b6d','#b7a56c','#8098a9','#a07ab2']
+    fig.update_layout(template='plotly_white',title=dict(text=title,font=dict(size=13,color='#344054')),paper_bgcolor='#ffffff',plot_bgcolor='#ffffff',height=fig.layout.height or 380,font=dict(color='#667085',family='Arial',size=10),colorway=palette,margin=dict(l=15,r=12,t=38,b=25),legend=dict(orientation='h',y=-.18),hovermode='x unified')
+    for index,trace in enumerate(fig.data):
+        if trace.type=='scatter':
+            trace.line.color=palette[index%len(palette)]
+            if trace.fill=='tozeroy': trace.fillcolor='rgba(70,95,255,0.06)'
+        elif trace.type=='pie': trace.marker.colors=palette
+    fig.update_xaxes(gridcolor='#f0f2f6',zerolinecolor='#e4e7ec')
+    fig.update_yaxes(gridcolor='#f0f2f6',zerolinecolor='#e4e7ec')
+    st.plotly_chart(fig,width='stretch')

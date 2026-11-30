@@ -2,35 +2,26 @@
 
 Verified November 30, 2026 in the local GitHub Desktop checkout.
 
-## Completed checkpoints
-
-1. Home/workflow, five research pages, navigation, dark theme and shared disclaimer.
-2. Manual Black-Scholes engine, five Greeks, Brent IV, expiry and strategy payoffs.
-3. Yahoo adjusted daily prices for all 52 symbols, committed CSV and SQLite fallback.
-4. All four sector signals, 11-sector ranking, component table, two charts and member selector.
-5. Seven FRED series, macro charts and dated DGS3MO input to options.
-6. Stock chart ranges, SPY and moving averages, 21 metric definitions, small-sector percentiles, annual SEC provenance.
-7. Editable paper holdings, risk estimates, exposures, correlation and four rules badges.
-8. README, submission copy and 90-second demo script.
-
 ## Executed checks
 
-- Created a fresh Python 3.14 virtual environment and installed requirements. The SciPy pin was then changed to 1.16.3 for Python 3.11 compatibility and requirements were installed again.
+- `pytest -q`: **35 passed**. Coverage includes options values, Greeks, parity and IV; SEC annual periods and provenance; price windows, Wilder RSI, filters with missing values, safe formulas and invalid inputs; portfolio cash and buy-and-hold calculations; SQLite workspace persistence; CSV/Excel/PDF output; and all nine Streamlit pages.
+- Automated page checks forbid outgoing socket connections and start with an empty market cache. Committed seeds hydrate 1,255 trading dates × 52 symbols, eight FRED series and annual SEC observations for 40 companies.
 - `pip check`: no broken requirements.
-- `python scripts/setup_data.py`: populated SQLite from actual dated seeds, 1,255 trading dates × 52 symbols; all seven FRED series and annual SEC data are also hydrated.
-- `pytest -q`: **21 passed**. Tests exercise textbook call/put/Greeks, parity, finite-difference delta, IV round trips, invalid premiums, spread payoff, risk, score weights, portfolio validation, SEC annual duration/restatement/concept preference, mismatched reporting periods, cache expiry, seed-only data and all pages.
-- Clicked through Home, Options, Sectors, Stock, Macro and Portfolio in the running local browser. Verified tables/charts, displayed dates, metrics and disclaimer rendering. Options controls and stock ranges are additionally exercised by Streamlit AppTest.
-- Edited AAPL weight from 20% to 30% in the browser. Verified cash changed to 10%, portfolio risk recalculated and the 25% concentration badge changed to FAIL. Restored the default allocation.
-- Launched a separate process using `scripts/run_offline.py`, an empty temporary SQLite database, `DIG_OFFLINE=1`, and outgoing Python socket connections blocked. Opened all five research pages in that browser instance successfully. This blocks the app process's external connections; it does not modify the computer's network settings.
-- Automated page checks also forbid socket connections and use an empty SQLite cache, proving committed CSV fallback independently of the included database.
-- Inspected the options screen at a compact desktop width and corrected clipped input/metric values by arranging them in two rows.
+- Launched `scripts/run_offline.py` with an empty temporary market cache and outbound Python connections blocked. The updated dashboard and 40-stock screener loaded in the browser; all nine pages also pass the automated blocked-network check.
+- Opened all nine pages in the running browser: Dashboard, Options, Sectors, Stock, Macro, Portfolio, Screener, Watchlists and Charts. Checked tables, charts, dates and research disclaimer.
+- Selected the Lower volatility screen: 15 matches. Created the persistent “Lower-volatility research” watchlist from those matches, saved notes, and checked its dashboard preview.
+- Used native Cmd+K to search MSFT and open Microsoft's company snapshot.
+- Compared AAPL and SPY in Chart studio, added SMA 50 and RSI 14, and saved the custom formula “Growth versus valuation”.
+- Restarted the main app process. Independently reopened SQLite and confirmed the 15-stock list, notes and custom formula survived; the restarted dashboard also displayed the saved list.
+- Read exported Excel files back with openpyxl and checked data, provenance notes and formula-like strings stored as text. Generated and visually inspected both pages of a branded company PDF, including the metric table and SEC source page.
+- Inspected the final light dashboard and Chart studio in the browser. Screenshots are in `docs/screenshots/dashboard-light.jpg` and `docs/screenshots/chart-studio-light.jpg`.
 
-## Scope and remaining limits
+## Scope and limits
 
-No entire feature page, sector component or documentation checkpoint was cut. Fundamentals use the permitted simplified annual-data route; unsupported concepts remain unavailable. SEC seeds cover 40 companies, but not every metric exists for every company.
+The feature-by-feature disposition is in `docs/FEATURE_REVIEW.md`. The expansion reuses Yahoo, SEC and FRED adapters; GDP is one additional series through the existing FRED adapter. Watchlists, layouts, screens, formulas, conditions and paper portfolios are local SQLite settings, separate from committed market data.
 
-The keyed FRED API branch was not live-tested because no FRED API key was supplied. The official no-key FRED CSV path was fetched and verified. Historical prices and filings have source dates; nothing is presented as a real-time quote. Market cap is an explicitly dated-share proxy and the peer universe is small.
+Prices are dated daily closes, not live quotes. Fundamentals have at most two annual observations per company and incomplete tag coverage; missing values remain unavailable. Market cap is a dated-share proxy. Peer groups and breadth use the small demonstration universe. Watchlist conditions evaluate the current snapshot when opened; they do not send background notifications. Portfolio and basket performance are explicitly hypothetical.
 
-The Product Design plugin was offered for installation, but no connection was confirmed. Existing local design guidance was applied. Koyfin was inspected as a visual reference through its public page; no account login was required. No private business documents were copied into the repository.
+The keyed FRED branch was not live-tested because no key was supplied. Official public FRED CSVs were verified. No public hosting, remote push, broker connection or subscription system was performed. Mobile layout was not fully verified. The offline browser run logged an upstream Streamlit/Starlette static-response ASGI warning during reload; the screener still rendered through its footer with all 40 stocks. This framework warning is recorded rather than treated as a failed financial calculation or silently omitted.
 
-No public hosting or remote push was requested or performed. The larger production roadmap, authentication, alerts, forecasting and backtesting remain outside the lite brief. No known runtime failures remain in the verified local pages. Mobile layout was not fully verified.
+Designly's Taste Engine and Visual QA guidance were available for the final review and applied to the supplied light fintech reference. Earlier artwork remains documented as design history. No private business documents were copied into the repository.

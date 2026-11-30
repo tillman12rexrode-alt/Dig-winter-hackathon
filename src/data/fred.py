@@ -6,7 +6,7 @@ import pandas as pd
 from dotenv import load_dotenv
 from src.data import cache
 load_dotenv(cache.ROOT/'.env')
-SERIES={'DGS3MO':'3-month Treasury (%)','DGS2':'2-year Treasury (%)','DGS10':'10-year Treasury (%)','T10Y2Y':'10Y–2Y spread (pp)','CPIAUCSL':'Consumer Price Index','UNRATE':'Unemployment (%)','VIXCLS':'VIX'}
+SERIES={'DGS3MO':'3-month Treasury (%)','DGS2':'2-year Treasury (%)','DGS10':'10-year Treasury (%)','T10Y2Y':'10Y–2Y spread (pp)','CPIAUCSL':'Consumer Price Index','UNRATE':'Unemployment (%)','VIXCLS':'VIX','GDPC1':'Real GDP (billions of chained dollars)'}
 
 def get_fred(series: str, refresh: bool=False) -> tuple[pd.Series,str]:
     """Read cache on boot; refresh API with a key or public FRED CSV without one."""

@@ -18,11 +18,11 @@ view=frame[['Rank','Sector','Composite','Momentum_z','Relative_strength_z','Brea
 # Color cells without requiring a separate plotting dependency.
 def tint(value: float) -> str:
     """Style signed component values without implying a trade recommendation."""
-    return 'color: #c7d9a0' if value>0 else 'color: #d99a91' if value<0 else ''
+    return 'color: #027a48' if value>0 else 'color: #b42318' if value<0 else ''
 view=view.rename(columns={'Momentum_z':'Momentum z','Relative_strength_z':'Strength z','Breadth_z':'Breadth z','Volatility_z':'Volatility z'})
 st.dataframe(view.style.format({x:'{:.2f}' for x in view.select_dtypes('float').columns}).map(tint,subset=['Composite']),height=425,width='stretch')
 left,right=st.columns([1,1.7])
-with left: chart(px.bar(frame.reset_index(),x='Composite',y='Sector',orientation='h',color='Composite',color_continuous_scale=['#c48a83','#2b3225','#c7d9a0']),"Composite ranking")
+with left: chart(px.bar(frame.reset_index(),x='Composite',y='Sector',orientation='h',color='Composite',color_continuous_scale=['#f97066','#f2f4f7','#465fff']),"Composite ranking")
 with right:
     data=prices[list(SECTORS)].tail(253);chart(px.line(data/data.iloc[0]*100),"Sector performance / rebased to 100")
 st.subheader("Inside the sector")

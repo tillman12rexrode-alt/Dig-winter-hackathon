@@ -1,84 +1,91 @@
 # DIG
 
-**Dig beneath the price.**
-
-A compact, local research desk for learning Market → Sector → Stock → Price. Built in Streamlit with SQLite and Plotly. The options laboratory is the centrepiece; no brokerage integration, trading signals, or buy/sell recommendations are included.
+**Dig beneath the price.** A local fintech-style research workspace for Market → Sector → Stock → Price. Streamlit, SQLite and Plotly; actual dated seeds, no key needed to boot.
 
 ## Run
 
-Python 3.11+ (verified on Python 3.14). From the repository:
+Python 3.11+ (verified on Python 3.14):
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-For an isolated environment:
+This checkout has an installed `.venv314` environment:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-streamlit run app.py
+.venv314/bin/python -m streamlit run app.py
 ```
 
-This checkout also has a verified `.venv314` environment. Run `.venv314/bin/python -m streamlit run app.py` to use it. Open the local URL printed in the terminal. GitHub Desktop manages the repository; Python runs the application.
+Open the printed localhost URL. The app loads committed cached data without network calls. GitHub Desktop manages the source repository; Python runs the app.
 
-No key or setup command is required to boot. The committed database and CSV seeds contain actual public observations, not synthetic market data. Boot makes no network calls. Refresh is explicit, with a 24-hour cache window.
+## What to explore
 
-## Pages
+- **Dashboard:** ticker cards, hypothetical basket performance, saved watchlist preview, sector returns and market movers. Customize visible panels and pinned tickers, then save a named layout.
+- **Stock screener:** 40 stocks, 48 metrics plus price, editable numeric rules, All/Any logic, sector/name filters, selectable columns, scatter plots and saved screens. Add results to a watchlist.
+- **Sector rotation:** the original 11-sector weighted z-score table, component values, return chart and member drilldown.
+- **Company snapshot:** searchable company profiles, valuation/growth/profitability/balance-sheet/risk groups, 27 technical/price metrics, annual fiscal-history table, peer comparisons, source links and PDF snapshots.
+- **Watchlists:** named persistent lists of the existing stocks and ETFs; editable members, notes, columns and Above/Below conditions. Compare list performance and export tables or JSON.
+- **Chart studio:** up to eight assets, adjusted prices/rebased prices/returns/relative-price ratios, SMA/EMA/Bollinger overlays, RSI/MACD, correlations, FRED comparison and a safe arithmetic formula builder with saved templates.
+- **Portfolio:** saved target-weight allocations, an illustrative buy-and-hold comparison against SPY, exposure/correlations, risk measures and the four DIG rule checks.
+- **Macro:** Treasury curve, spread/inversion, CPI, unemployment, VIX and real GDP growth, with FRED series IDs and observation dates.
+- **Options lab:** European Black-Scholes, five Greeks, implied volatility, dated FRED Treasury input, historical volatility, parity and editable 2–4-leg payoff strategies.
 
-- **Home:** the analyst workflow, source status, and explicit market-data refresh.
-- **Options:** European Black-Scholes, five Greeks, Brent IV, historical volatility, price/Greek/payoff charts, put-call parity and editable 2–4-leg strategies. Covered calls and protective puts include a stock leg.
-- **Sectors:** all 11 sector ETFs; 35% 12–1 momentum, 25% 3M/6M relative strength versus SPY, 20% sample breadth, minus 20% volatility, using cross-sectional population z-scores. The table is sortable and the sector picker shows members.
-- **Stock:** five chart ranges, independently rebased SPY, 50/200-day moving averages, 21 metrics with definitions and peer percentiles, and SEC observation provenance.
-- **Macro:** seven FRED series, three-maturity Treasury curve versus one year earlier, inversion status, CPI year-over-year, unemployment and VIX.
-- **Portfolio:** editable long-only hypothetical weights, cash remainder, covariance volatility, weighted beta, sector exposure, correlations and four DIG rule checks. Edits remain in the current browser session and are not saved as a real portfolio.
+**Cmd/Ctrl+K** opens company, ETF and function search from every page. The native Streamlit shortcut does not use `/`.
 
-## Sources and refresh
+See [the item-by-item feature review](docs/FEATURE_REVIEW.md) for every request implemented, partially supported or deferred. No additional market-data provider, auth account or cloud pipeline was introduced.
 
-Price seeds cover 1,255 daily observations for 52 symbols (40 stocks, 11 sector ETFs and SPY), through **2026-11-27**. Prices are Yahoo Finance adjusted closes. FRED seed observation dates vary: daily Treasury series through **2026-11-25**, spread through **2026-11-27**, VIX through **2026-11-26**, and monthly CPI/unemployment through **2026-10-01**. SEC seeds cover all 40 companies, with individual missing concepts preserved as unavailable.
+## Local saved work
 
-Copy `.env.example` to `.env` and set `FRED_API_KEY` to use the [FRED observations API](https://fred.stlouisfed.org/docs/api/fred/series_observations.html). Without a key, refresh uses the official FRED graph CSV endpoint. No key was supplied during verification, so the keyed API branch is implemented but was not exercised against the live API.
+Lists, notes, conditions, screens, layouts, formulas and paper allocations are saved automatically on explicit save actions in `data/workspace.db`. This is separate from the committed market cache, ignored by Git and shared by users of this local installation. There are no individual accounts or cloud synchronisation.
 
-SEC refresh uses [companyfacts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) with a contact User-Agent, ordered concept candidates and a 150ms pause between companies. Set `SEC_USER_AGENT` to your own research contact before regular use. Source tags, accession IDs, fiscal periods and filing dates are visible in the stock page.
+Copy that database to back up the local workspace. `DIG_WORKSPACE_DB=/path/to/workspace.db` selects a separate workspace. Watchlists also have JSON exports. Refreshing market data does not erase saved research.
+
+## Sources and dates
+
+Prices: 1,255 daily observations across 52 symbols (40 stocks, 11 sector ETFs and SPY), through **2026-11-27**, from Yahoo Finance adjusted closes.
+
+Macro: eight FRED series. Treasury observations through **2026-11-25**, spread through **2026-11-27**, VIX through **2026-11-26**, CPI/unemployment through **2026-10-01**, and real GDP through **2026-07-01**. These are observation dates, not publication dates or claims of real-time availability.
+
+Fundamentals: public SEC companyfacts annual observations for all 40 companies, with incomplete concept coverage preserved as N/A. Each observation retains its tag, fiscal-period end, filing date, accession and CIK. The seed has up to two annual observations per concept, not a complete financial-statement database.
+
+For the [FRED API](https://fred.stlouisfed.org/docs/api/fred/series_observations.html), copy `.env.example` to `.env` and set `FRED_API_KEY`. Without a key, refresh uses the official FRED graph CSV endpoint. The no-key CSV path was verified live; a user key was not supplied for a live keyed-API test.
+
+SEC calls use a contact User-Agent, ordered tag fallbacks, annual-duration checks and 150ms spacing. Set `SEC_USER_AGENT` to your own research contact for regular use. Data providers' terms need review before commercial deployment.
 
 ```bash
-python scripts/setup_data.py          # hydrate SQLite from committed seeds
-python scripts/setup_data.py --refresh # fetch prices if cache is expired
-python scripts/seed_fred.py           # refresh/export FRED seeds if expired
-python scripts/seed_sec.py            # refresh/export SEC seeds if expired
+python scripts/setup_data.py           # hydrate SQLite from committed seeds
+python scripts/setup_data.py --refresh # request prices when cache is expired
+python scripts/seed_fred.py            # refresh/export FRED seeds when expired
+python scripts/seed_sec.py             # refresh/export annual SEC seeds
 pytest -q
 ```
 
-All requests have timeouts and failure fallbacks. Network failure retains dated cached observations or CSV seeds. The UI never labels an old observation as current live data. `DIG_OFFLINE=1` disables external calls; `DIG_DB=/tmp/dig-offline.db` can select an empty temporary cache to exercise seed fallback.
+External requests have timeouts and dated fallbacks. A 24-hour cache window limits refreshes. `DIG_OFFLINE=1` disables source requests; `DIG_DB=/tmp/dig-offline.db` selects an empty market cache to test committed CSV fallback. `python scripts/run_offline.py` runs a separate seed-only localhost instance with outbound Python socket connections blocked.
 
-## Definitions and limitations
+## Calculation limits
 
-- Options use continuous rates, constant volatility and no dividends. The FRED 3-month Treasury yield is used directly as an editable rate proxy, not a bootstrapped continuous zero rate. US equity options may permit early exercise; this model does not. Greeks: delta/gamma per dollar, vega/rho per one percentage point, theta per calendar day. Profit plots exclude fees and financing. IV can be unavailable at arbitrage boundaries or outside 0–500% volatility.
-- Spot defaults to the latest daily adjusted close, not an executable live quote. Override it for a specific contract. Historical volatility uses 252 simple daily returns.
-- Sector breadth uses only 3–4 selected stocks, not full ETF membership. The small fixed universe has selection and survivorship bias. This price-based composite is different from the forecast-revision scorecard in the full analyst workflow. It has no claimed predictive edge or backtest.
-- SEC ratios use full fiscal years, not LTM or estimates. Quarter/YTD duration observations are excluded; revised annual observations supersede earlier filings. Ratios between filing concepts require matching period ends. ROA/ROE use year-end, not average, balances. Missing concepts are `N/A`, never zero.
-- Market cap is a **proxy** from latest adjusted close × dated reported common shares. Split adjustments, changes in shares and differing fiscal dates can distort market-cap multiples. The $2B portfolio badge is therefore preliminary and must be independently verified. No live market-cap claim is made.
-- Percentiles compare only 2–3 other stocks in a sector, with at least two valid peers required. Green/red marks magnitude above/below the median, not desirability. Banks and REITs need specialised metrics beyond this demo.
-- Beta, volatility, Sharpe and drawdown use up to 252 aligned daily returns; 252 trading days annualise risk. Sharpe applies the latest Treasury proxy to the historical window. Portfolio cash has zero beta/volatility; weights are treated as constant.
-- No authentication, cloud deployment, decision log, broker connection, alerts, news sentiment or production backtesting. These belong to the larger plan and are outside `codexmd.md`.
-- Data-provider terms must be reviewed before commercial deployment. Yahoo usage here is an educational, non-commercial prototype.
+- Prices are adjusted daily closes, not executable quotes. All screens and watchlist conditions refer to the cached observation date.
+- Annual financial ratios are not LTM, consensus or forecasts. Matching fiscal-period ends are required for accounting ratios. Market cap and related multiples are proxies using adjusted price × dated reported shares; splits/issuance can distort them. Missing metrics stay N/A.
+- Sector breadth and percentiles use only the 3–4 selected stocks per sector, with selection/survivorship bias. The sector composite is 35% 12–1 momentum +25% 3M/6M relative strength +20% sample breadth −20% volatility, using population z-scores. It is not the guide's forecast-revision scorecard and has no claimed predictive edge.
+- Technical returns use 1/5/21/63/126/252 trading intervals. RSI 14 uses Wilder smoothing. MACD is EMA12−EMA26 with EMA9 signal. Bollinger bands use 20 days and two population standard deviations. Range highs/lows are adjusted closes, not intraday extremes. Tooltips define the remaining metrics.
+- Risk uses up to 252 aligned simple returns. Sharpe applies the latest Treasury proxy to historical mean returns. Downside deviation uses all days with negative returns clipped below zero; Sortino uses that zero target.
+- Dashboard watchlist baskets are hypothetical and equal-weight rebalanced daily. Portfolio history is a separate buy-and-hold illustration: starting target weights turn into fixed positions, cash earns zero and weights drift. Neither is actual account performance, a trade ledger, a strategy backtest or a future-return estimate.
+- Watchlist conditions are evaluated when the page opens. No background worker, notifications, news triggers or streaming feed exists.
+- Formulas accept approved metric names, finite numbers, parentheses and + − * / only. No Python execution, functions, powers or imports are permitted. Formula inputs use displayed units; zero denominators and missing inputs give N/A. Formulas describe the current snapshot, not historical valuation series.
+- Options are European/no-dividend Black-Scholes with constant rates and volatility. DGS3MO is an editable continuous-rate proxy, not a bootstrapped zero curve. Delta/gamma are per dollar, vega/rho per percentage point, theta per calendar day. IV is bracketed between 0 and 500%; premiums at arbitrage boundaries have no stable implied-volatility answer. Payoffs omit fees/financing; stock legs use the entered spot as cost basis.
+- No analyst-consensus data, dividend history, actual ETF holding exposure, news/transcript aggregation, global multi-asset feeds, auth/subscriptions, broker connections or actual-account P&L is claimed. See the feature review for why each is deferred.
 
-## Verification
+## Exports and design
 
-See `VERIFICATION.md` for the exact checks and limitations. Tests cover textbook prices, parity, finite-difference delta, IV round trips, strategy payoff, sector weights, risk, portfolio validation, SEC annual parsing, mismatched periods, cache expiry, and every page with network sockets forbidden and an empty cache.
+Table exports are CSV or styled Excel with a source-notes sheet. Company PDFs contain a one-year price plot, 48 metrics and filing provenance. Charts include Plotly PNG export. Formula-like text is kept as text in spreadsheet exports.
 
-## Screenshot checklist
+The light interface follows the supplied fintech dashboard reference with white panels and blue accents. Manrope and IBM Plex Mono are bundled with their font licenses for offline use. The earlier mining artwork remains in `assets/dig-mine.webp`; the current dashboard uses real data panels instead of a hero illustration. Asset history is in `docs/DESIGN.md`.
 
-1. Options: default at-the-money inputs, dated FRED rate, theoretical price and Greeks.
-2. Sectors: ranked component table and performance charts.
-3. Stock: AAPL chart, grouped ratios, and filing provenance.
-4. Macro: Treasury curve and inversion flag.
-5. Portfolio: default holdings, concentration checks and correlations.
+## Verification and screenshots
+
+Tests include financial math, period matching, indicator calculations, filtering/missing values, formula restrictions, saved workspace round trips, Excel/PDF outputs, portfolio history, and every page with network blocked and an empty market cache. Test workspaces are isolated from the user's saved research. See `VERIFICATION.md` for the current result.
+
+Suggested screenshots: Dashboard, Stock screener with a preset, Watchlists, Company snapshot technicals, Chart studio, Options lab, Portfolio and Macro.
 
 Research and educational tool. Not investment advice. Not a recommendation to buy or sell any security.
-
-## DIG design
-
-The app opens on a branded home page with direct research entry points. The shared design uses dark neutral surfaces, a restrained sage accent, Manrope typography and IBM Plex Mono for numbers. Fonts and the original mining illustration are bundled locally, including font licenses, so the presentation also works offline. See `docs/DESIGN.md` for the asset prompt and design decisions.

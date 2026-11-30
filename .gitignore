@@ -7,3 +7,4 @@ __pycache__/
 data/*-wal
 data/*-shm
 .venv314/
+data/workspace.db*

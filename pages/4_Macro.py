@@ -35,4 +35,11 @@ for col,s in zip(st.columns(3),['CPIAUCSL','UNRATE','VIXCLS']):
             chart(px.line(plotted.tail(60 if s!='VIXCLS' else 252)),f'{s} / {series.index[-1].date()}')
             st.caption('CPI year-over-year (%) = index / index 12 months ago − 1.' if s=='CPIAUCSL' else SERIES[s])
         st.caption(status)
+gdp=data.get('GDPC1',(pd.Series(dtype=float),'Unavailable'))[0]
+if len(gdp):
+    st.subheader('Real economic growth')
+    growth=((gdp/gdp.shift(1))**4-1)*100
+    fig=px.bar(x=growth.tail(16).index,y=growth.tail(16).values,labels={'x':'Quarter','y':'Quarter-on-quarter annualised growth (%)'})
+    chart(fig,f'GDPC1 / through {gdp.index[-1].date()}')
+    st.caption('FRED real GDP, quarterly; growth = (current quarter / prior quarter)^4 − 1. Release calendars and consensus forecasts are not included.')
 footer()

@@ -10,7 +10,9 @@ st.caption("Black-Scholes assumes constant volatility and rates, no dividends, a
 from src.data.prices import get_prices
 from src.data.universe import TICKERS
 prices,status=get_prices();source_note(status)
-ticker=st.selectbox("Underlying",TICKERS)
+initial=st.query_params.get('ticker','SPY')
+if initial not in TICKERS: initial='SPY'
+ticker=st.selectbox("Underlying",TICKERS,index=TICKERS.index(initial))
 spot=float(prices[ticker].iloc[-1]) if not prices.empty else 100.
 hv=float(prices[ticker].pct_change(fill_method=None).tail(252).std()*np.sqrt(252)) if not prices.empty else .2
 st.caption(f"1Y historical volatility: {hv*100:.2f}% / daily adjusted returns, 252 trading days. Spot defaults to the latest daily adjusted close; override with an executable quote.")
@@ -40,7 +42,7 @@ with left:
     st.caption("Brent root solver / compare a market premium with the same strike and expiry.")
 with right:
     spots=np.linspace(s*.45,s*1.55,100)
-    fig=go.Figure(go.Scatter(x=spots,y=[price(x,k,t,r,v,kind) for x in spots],name="Model value",line_color="#c7d9a0"))
+    fig=go.Figure(go.Scatter(x=spots,y=[price(x,k,t,r,v,kind) for x in spots],name="Model value",line_color="#027a48"))
     fig.update_xaxes(title="Underlying spot ($)");fig.update_yaxes(title="Option price ($)")
     chart(fig,"Price sensitivity")
 a,b=st.columns(2)
