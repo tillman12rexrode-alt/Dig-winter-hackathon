@@ -46,7 +46,7 @@ def workbook_bytes(frame: pd.DataFrame) -> bytes:
     from openpyxl.styles import Font, PatternFill
     buffer=BytesIO()
     with pd.ExcelWriter(buffer,engine='openpyxl') as writer:
-        frame.to_excel(writer,sheet_name='Research data')
+        frame.to_excel(writer,na_rep="Unavailable",sheet_name='Research data')
         sheet=writer.book['Research data']
         sheet.freeze_panes='B2';sheet.auto_filter.ref=sheet.dimensions
         for row in sheet:
@@ -61,7 +61,7 @@ def workbook_bytes(frame: pd.DataFrame) -> bytes:
         notes.append(['DIG Investing','Research and educational tool. Not investment advice.'])
         notes.append(['Data scope','Daily adjusted prices; annual SEC data; a fixed educational universe.'])
         notes.append(['Dates','See the application source panel for the observation and filing periods.'])
-        notes.append(['Missing data','Unavailable values are blank, never assumed to be zero.'])
+        notes.append(['Missing data','Unavailable values are labelled, never assumed to be zero.'])
         notes.column_dimensions['A'].width=20;notes.column_dimensions['B'].width=100
     return buffer.getvalue()
 
@@ -73,5 +73,5 @@ def csv_download(frame: pd.DataFrame,name: str,key: str) -> None:
         safe[column]=safe[column].map(lambda v: "'"+v if isinstance(v,str) and v.startswith(('=','+','-','@')) else v)
     safe.index=safe.index.map(lambda v: "'"+v if isinstance(v,str) and v.startswith(('=','+','-','@')) else v)
     with st.popover('Export table',icon=':material/download:'):
-        st.download_button('CSV',safe.to_csv().encode(),file_name=name+'.csv',mime='text/csv',key=key)
+        st.download_button('CSV',safe.to_csv(na_rep="Unavailable").encode(),file_name=name+'.csv',mime='text/csv',key=key)
         st.download_button('Workbook (.xlsx)',workbook_bytes(frame),file_name=name+'.xlsx',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',key=key+'_xlsx')

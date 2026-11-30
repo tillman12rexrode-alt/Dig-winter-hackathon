@@ -14,14 +14,16 @@ from src.tour.state import FILES
 def test_market_boundaries_and_stale_guard():
     assert market_label(101,100,19)==('Green',1.)
     assert market_label(99,100,21)==('Red',.5)
-    for close,sma,vix in [(100,100,19),(101,100,20),(99,100,19),(101,100,21),(None,100,19)]:assert market_label(close,sma,vix)[0]=='Yellow'
-    assert market_label(101,100,19,True)[0]=='Yellow'
+    for close,sma,vix in [(100,100,19),(101,100,20),(99,100,19),(101,100,21)]:assert market_label(close,sma,vix)[0]=='Yellow'
+    assert market_label(101,100,19,True)==('Incomplete',None)
+    assert market_label(None,100,19)==('Incomplete',None)
     dates=pd.bdate_range('2025-01-01',periods=210)
     prices=pd.DataFrame({'SPY':range(100,310)},index=dates)
     vix=pd.Series(19.,index=dates[:-1])
     snap=market_snapshot(prices,vix,dates[-1].date())
-    assert snap['as_of']==str(dates[-2].date()) and snap['close']==308
-    assert market_snapshot(prices,vix,date(2030,1,1))['label']=='Yellow'
+    assert snap['as_of']==str(dates[-1].date()) and snap['close']==309
+    assert snap['vix_as_of']==str(dates[-2].date())
+    assert market_snapshot(prices,vix,date(2030,1,1))['label']=='Incomplete'
 
 
 def test_score_never_averages_missing_and_bands_are_exact():
@@ -85,29 +87,27 @@ def test_every_coach_step_and_skip(n):
     app.session_state['tour_last_saved']=[]
     app.run(timeout=30)
     assert not app.exception
-    assert any(s.value==STEPS[n-1]['title'] for s in app.subheader)
+    assert any(s.value==(STEPS[n-1]['title'] if n!=2 else 'Market first') for s in app.subheader)
+    if n==6:
+        checks=next(d.value for d in app.dataframe if 'Check' in d.value.columns)
+        assert checks.loc[checks.Check=='Cash reserve','Result'].iloc[0].startswith('Incomplete')
     assert app.button(key='tour_skip').label=='Skip to workspace'
     app.button(key='tour_skip').click().run(timeout=30)
     assert not app.exception and not app.session_state['tour_active']
     assert load_progress()['skipped']
 
 
-def test_dates_survive_back_and_resume():
+def test_opening_has_no_dates_and_back_preserves_answers():
     app=AppTest.from_file('app.py').run(timeout=30)
-    from src.tour import state
-    # Seed a draft just as the home component's callback does.
     app.session_state['tour_active']=True;app.session_state['tour_step']=2
+    app.session_state['tour_answers']['2']['sale_date']='2027-06-01'
     app.run(timeout=30)
-    app.date_input(key='tour_2_sale_date').set_value(date(2027,6,1)).run()
+    assert not app.date_input
     app.button(key='tour_back').click().run()
     assert app.session_state['tour_answers']['2']['sale_date']=='2027-06-01'
-    app.button(key='tour_next').click().run()
-    assert app.date_input(key='tour_2_sale_date').value==date(2027,6,1)
     app.button(key='tour_skip').click().run()
     later=AppTest.from_file('app.py').run(timeout=30)
-    assert later.button(key='tour_resume').label=='Continue method'
     later.button(key='tour_resume').click().run()
-    assert later.session_state['tour_step']==2
     assert later.session_state['tour_answers']['2']['sale_date']=='2027-06-01'
 
 

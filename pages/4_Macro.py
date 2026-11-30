@@ -6,12 +6,15 @@ import streamlit as st
 from src.data.fred import get_fred,SERIES
 from src.ui.components import header,footer,chart
 header('Macro dashboard','Rates, inflation and risk / sourced from the Federal Reserve Bank of St. Louis')
+from src.ui.market import market_panel
+from src.tour.state import research_date
+market_panel(research_date())
 data={s:get_fred(s) for s in SERIES}
 st.caption('Cached observations load instantly. Refresh from Home when connected. Each series has its own release date.')
 cols=st.columns(4)
 for col,s in zip(cols,['DGS3MO','T10Y2Y','UNRATE','VIXCLS']):
     series,status=data[s]
-    col.metric(SERIES[s],f'{series.iloc[-1]:.2f}' if len(series) else 'N/A',help=status)
+    col.metric(SERIES[s],f'{series.iloc[-1]:.2f}' if len(series) else 'Unavailable — '+s+' source missing',help=status)
     col.caption(f'{s} / {series.index[-1].date()}' if len(series) else status)
 spread=data['T10Y2Y'][0]
 if len(spread):

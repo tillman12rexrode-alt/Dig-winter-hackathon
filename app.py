@@ -35,16 +35,16 @@ def performance_panel() -> None:
     with st.container(border=True,key="panel_performance"):
         st.subheader('Research basket performance')
         a,b=st.columns([2,1])
-        choice=a.selectbox('Basket',['SPY',*lists],label_visibility='collapsed')
+        choice=a.selectbox('Research basket',list(lists),label_visibility='collapsed') if lists else None
         period=b.selectbox('Window',['1M','3M','6M','1Y','5Y'],index=3,label_visibility='collapsed')
-        tickers=['SPY'] if choice=='SPY' else [t for t in lists[choice].get('tickers',[]) if t in prices]
+        tickers=[t for t in lists[choice].get('tickers',[]) if t in prices] if choice else []
         if not tickers: st.info('That watchlist is empty. Add a few tickers on the Watchlists page.');return
         n={'1M':22,'3M':64,'6M':127,'1Y':253,'5Y':1261}[period]
         data=prices[list(dict.fromkeys([*tickers,'SPY']))].dropna().tail(n)
         basket=data[tickers].pct_change(fill_method=None).fillna(0).mean(axis=1)
         wealth=(1+basket).cumprod()*10000
         fig=go.Figure(go.Scatter(x=wealth.index,y=wealth,name=choice,line=dict(width=2),fill='tozeroy'))
-        if choice!='SPY': fig.add_scatter(x=data.index,y=data.SPY/data.SPY.iloc[0]*10000,name='SPY',line=dict(width=1.5,dash='dot'))
+        fig.add_scatter(x=data.index,y=data.SPY/data.SPY.iloc[0]*10000,name='SPY',line=dict(width=1.5,dash='dot'))
         fig.update_yaxes(tickprefix='$',rangemode='normal');fig.update_layout(height=355)
         chart(fig)
         st.caption('Illustrative $10,000 start. Watchlist baskets rebalance to equal weights daily; no fees, cash flows or actual-account returns. Prices are adjusted daily closes.')
@@ -79,7 +79,7 @@ def movers_panel() -> None:
         st.subheader('Market movers')
         direction=st.radio('Show',['Gainers','Decliners'],horizontal=True)
         movers=table.loc[list(STOCKS)].sort_values('1D return (%)',ascending=direction=='Decliners').head(7)
-        st.dataframe(movers[['Company','Price ($)','1D return (%)']].style.format({'Price ($)':'${:,.2f}','1D return (%)':'{:+.2f}%'},na_rep='N/A'),width='stretch',height=310)
+        st.dataframe(movers[['Company','Price ($)','1D return (%)']].style.format({'Price ($)':'${:,.2f}','1D return (%)':'{:+.2f}%'},na_rep='Unavailable — missing source/history'),width='stretch',height=310)
         st.caption('Top moves in the 40-stock demo universe, not the entire market.')
 
 if 'Performance' in panels and 'Watchlist' in panels:
@@ -97,9 +97,9 @@ else:
     if 'Sector returns' in panels: sector_panel()
     if 'Market movers' in panels: movers_panel()
 if not panels: st.info('Use Customize dashboard to add the panels you want to see.')
-st.markdown('<div class="dashboard-links"><a href="/Screener" target="_self">Build a stock screen →</a><a href="/Charts" target="_self">Compare charts →</a><a href="/Options" target="_self">Open options lab →</a></div>',unsafe_allow_html=True)
+st.markdown('<div class="dashboard-links"><a href="/Screener" target="_self">Build a stock screen →</a><a href="/Charts" target="_self">Compare charts →</a></div>',unsafe_allow_html=True)
 with st.expander('How DIG researches: Market → Sector → Stock → Price'):
-    for name,body in [('Market','Start with rates, volatility and the broad market trend. DIG uses SPY against its 200-day average and VIX against 20: both supportive is Green, both weak is Red, otherwise Yellow. Missing or stale data never qualify as Green.'),('Sector','Compare momentum, relative strength, sample breadth and volatility across 11 sectors. This price-based composite is different from the full analyst guide’s forecast-revision scorecard.'),('Stock','Check the business, financial periods, growth, profitability and risk. The screener narrows a research universe; it cannot replace a thesis.'),('Price','Test the assumptions behind a valuation. Record your research, purchase and sale dates. A catalyst after the planned sale falls outside the thesis horizon. The options lab is an educational model outside DIG’s stock-only investment rules.')]:
+    for name,body in [('Market','Start with rates, volatility and the broad market trend. DIG uses SPY against its 200-day average and VIX against 20: both supportive is Green, both weak is Red, otherwise Yellow. Missing or stale data never qualify as Green.'),('Sector','Score seven sourced measurements: four forecast revisions, two relative-strength readings and one valuation comparison. Missing inputs leave the method Incomplete.'),('Stock','Check the business, financial periods, growth, profitability and risk. The screener narrows a research universe; it cannot replace a thesis.'),('Price','Test the assumptions behind a valuation. Record your research, purchase and sale dates. A catalyst after the planned sale falls outside the thesis horizon.')]:
         st.markdown(f'<div class="process-step"><strong>{name}</strong><p>{body}</p></div>',unsafe_allow_html=True)
     st.caption('Separate facts, forecasts and assumptions. Compare returns over the same dates with the same dividend treatment. No score guarantees a future result.')
 with st.expander('Data sources & observation dates'):

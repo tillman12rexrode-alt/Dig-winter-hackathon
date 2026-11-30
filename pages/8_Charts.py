@@ -80,7 +80,7 @@ with formula_tab:
     try:
         values=calculate_formula(table,expression)
         result=table[['Company','Sector']].assign(**{'Custom formula':values}).sort_values('Custom formula',ascending=False,na_position='last')
-        st.dataframe(result.style.format({'Custom formula':'{:.4f}'},na_rep='N/A'),width='stretch',height=400)
+        st.dataframe(result.style.format({'Custom formula':'{:.4f}'},na_rep='Unavailable — missing source/history'),width='stretch',height=400)
         chart(px.bar(result.dropna().head(15).reset_index(),x='Ticker',y='Custom formula'),'Largest formula values / current snapshot')
         csv_download(result,'dig-custom-formula','formula_csv')
         name=st.text_input('Save formula as',value=preset[7:] if preset.startswith('Saved: ') else '')

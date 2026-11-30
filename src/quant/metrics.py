@@ -2,9 +2,21 @@
 import numpy as np
 import pandas as pd
 
+def aligned_returns(prices, benchmark):
+    """Match daily return intervals, without bridging a missing price observation."""
+    data=pd.concat([prices.rename('stock'),benchmark.rename('spy')],axis=1).sort_index()
+    return data.pct_change(fill_method=None).replace([np.inf,-np.inf],np.nan).dropna()
+
+
+def relative_return(prices, benchmark, days):
+    data=pd.concat([prices.rename('stock'),benchmark.rename('spy')],axis=1).sort_index().dropna()
+    if len(data)<=days:return np.nan
+    return float((data.stock.iloc[-1]/data.stock.iloc[-days-1]-1)-(data.spy.iloc[-1]/data.spy.iloc[-days-1]-1))
+
+
 def risk(prices: pd.Series, benchmark: pd.Series, rf: float=0.) -> dict[str,float]:
     """Use up to 252 aligned daily simple returns, annualised with 252 days."""
-    data=pd.concat([prices.rename('stock'),benchmark.rename('spy')],axis=1).dropna().pct_change(fill_method=None).dropna().tail(252)
+    data=aligned_returns(prices,benchmark).tail(252)
     if len(data)<30: return dict(beta=np.nan,volatility=np.nan,sharpe=np.nan,max_drawdown=np.nan)
     std=data.stock.std(ddof=1);var=data.spy.var(ddof=1)
     wealth=(1+data.stock).cumprod();wealth=pd.concat([pd.Series([1.]),wealth.reset_index(drop=True)],ignore_index=True)

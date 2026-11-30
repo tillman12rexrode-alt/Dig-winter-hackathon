@@ -4,7 +4,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
 import streamlit as st
-from src.ui.components import header,footer,chart,source_note
+from src.ui.components import header,footer,chart,source_note,metric_value
 from src.ui.research import add_to_watchlist,csv_download
 from src.ui.reports import snapshot_pdf
 from src.data.prices import get_prices
@@ -30,9 +30,9 @@ tech=technical_metrics(prices[ticker],prices.SPY,rf)
 metrics={**values,**tech}
 c=st.columns(4)
 c[0].metric('Adjusted close',f'${prices[ticker].iloc[-1]:,.2f}',f'{tech["1D return (%)"]:+.2f}% / 1D')
-c[1].metric('P/E',f'{values["P/E"]:.2f}' if np.isfinite(values['P/E']) else 'N/A',help=METRICS['Valuation']['P/E'])
-c[2].metric('1Y return',f'{tech["1Y return (%)"]:+.2f}%')
-c[3].metric('Annual volatility',f'{values["Annual volatility (%)"]:.2f}%')
+c[1].metric('P/E',f'{values["P/E"]:.2f}' if np.isfinite(values['P/E']) else 'Unavailable — source missing',help=METRICS['Valuation']['P/E'])
+c[2].metric('1Y return',metric_value(tech['1Y return (%)'],fmt='+.2f',suffix='%'))
+c[3].metric('Annual volatility',metric_value(values['Annual volatility (%)'],suffix='%'))
 a,b,c=st.columns([1,1,2])
 with a: add_to_watchlist([ticker],'stock_add')
 with b: csv_download(pd.DataFrame({'Value':metrics}),'dig-'+ticker+'-metrics','stock_csv')
@@ -52,14 +52,14 @@ with overview:
         st.subheader(group)
         cols=st.columns(3)
         for i,(name,definition) in enumerate(METRICS[group].items()):
-            with cols[i%3]: st.metric(name,f'{values[name]:,.2f}' if np.isfinite(values[name]) else 'N/A',help=definition)
+            with cols[i%3]: st.metric(name,f'{values[name]:,.2f}' if np.isfinite(values[name]) else 'Unavailable — source missing',help=definition)
     st.caption('Annual SEC ratios, not LTM or consensus estimates. Market-cap multiples use an adjusted-price × dated-share proxy. ROA and ROE use year-end balances.')
 with technical:
     st.caption('Derived only from the stored adjusted daily prices. RSI uses Wilder smoothing; MACD uses 12/26-day exponential means. All definitions are available beside the metrics.')
     chosen=st.multiselect('Technical metrics',list(TECHNICAL_DEFINITIONS),default=['1M return (%)','3M return (%)','6M return (%)','1Y return (%)','3M vs SPY (pp)','RSI 14','Above SMA 50 (%)','Above SMA 200 (%)','From 52W high (%)','Sortino','Correlation vs SPY','Downside volatility (%)'])
     cols=st.columns(3)
     for i,name in enumerate(chosen):
-        with cols[i%3]: st.metric(name,f'{tech[name]:,.2f}' if np.isfinite(tech[name]) else 'N/A',help=TECHNICAL_DEFINITIONS[name])
+        with cols[i%3]: st.metric(name,f'{tech[name]:,.2f}' if np.isfinite(tech[name]) else 'Unavailable — source missing',help=TECHNICAL_DEFINITIONS[name])
     if st.button('Open technical charts'): st.switch_page('pages/8_Charts.py',query_params={'ticker':ticker})
 with financial:
     own=facts[facts.ticker==ticker] if not facts.empty else pd.DataFrame()
@@ -68,7 +68,7 @@ with financial:
         history=own.pivot_table(index='metric',columns='period',values='value',aggfunc='last')
         st.subheader('Annual financial history')
         st.caption('Available standardised line items from the two most recent annual periods per concept. These are not complete financial statements. Fiscal dates and coverage can differ by metric.')
-        st.dataframe(history.style.format('{:,.2f}',na_rep='N/A'),width='stretch')
+        st.dataframe(history.style.format('{:,.2f}',na_rep='Unavailable — missing source/history'),width='stretch')
         metric=st.selectbox('Financial series',history.index.tolist())
         data=history.loc[metric].dropna()
         chart(px.bar(x=data.index.astype(str),y=data.values,labels={'x':'Fiscal period end','y':metric}),metric.replace('_',' ').title())
@@ -79,12 +79,12 @@ with peers_tab:
         rows.append({'Ticker':peer,'Company':COMPANIES[peer][0],**stock_metrics(peer,prices,facts,rf),**technical_metrics(prices[peer],prices.SPY,rf)})
     peers=pd.DataFrame(rows).set_index('Ticker')
     columns=st.multiselect('Compare metrics',list(metrics),default=['P/E','Revenue growth (%)','Net margin (%)','Beta','RSI 14','1Y return (%)'])
-    st.dataframe(peers[['Company',*columns]].style.format(precision=2,na_rep='N/A'),width='stretch')
+    st.dataframe(peers[['Company',*columns]].style.format(precision=2,na_rep='Unavailable — missing source/history'),width='stretch')
     ranks=[]
     for name in columns:
         percentile,count=peer_percentile(metrics[name],peers.loc[peers.index!=ticker,name].tolist())
         ranks.append({'Metric':name,'Value':metrics[name],'Peer percentile':percentile,'Valid other peers':count})
-    st.dataframe(pd.DataFrame(ranks),hide_index=True,width='stretch')
+    st.dataframe(pd.DataFrame(ranks).style.format(precision=2,na_rep="Unavailable — insufficient peers"),hide_index=True,width='stretch')
     st.caption('Percentiles compare magnitude, not desirability, against only 2–3 other demo companies. At least two valid other peers are required. Banks, insurers and REITs need additional sector-specific measures.')
 with sources:
     source_note(fstatus);st.caption('Sharpe risk-free proxy / DGS3MO / '+rstatus)

@@ -51,37 +51,14 @@ def sector_data(n):
     return choice,st.session_state.tour_answers.setdefault('sectors',{}).setdefault(choice,{'measurements':{}})
 
 
-def market_view(n,answer):
-    from src.ui.components import chart
-    prices,_=get_prices();vix,_=get_fred('VIXCLS');snap=market_snapshot(prices,vix,state.research_date())
-    if n==3:
-        a,b=st.columns(2);a.metric('SPY adjusted close',f'${snap["close"]:,.2f}' if finite(snap['close']) else 'Unavailable');b.metric('200-day SMA',f'${snap["sma"]:,.2f}' if finite(snap['sma']) else 'Unavailable')
-        st.caption(f'Common SPY/VIX observation: {snap["as_of"] or "Unavailable"} · Yahoo adjusted closes / FRED VIXCLS')
-        spy=prices.SPY.loc[:pd.Timestamp(state.research_date())].dropna()
-        fig=go.Figure();fig.add_scatter(x=spy.tail(300).index,y=spy.tail(300),name='SPY')
-        fig.add_scatter(x=spy.tail(300).index,y=spy.rolling(200).mean().tail(300),name='200-day SMA')
-        chart(fig,'SPY trend / adjusted daily closes')
-        st.write('Observed relationship: **'+snap['trend']+'**')
-        answer.update(close=figure(snap['close'],'Yahoo adjusted closes',snap['as_of']),sma=figure(snap['sma'],'Yahoo / 200 trading-day average',snap['as_of']),trend=snap['trend'])
-    elif n==4:
-        st.metric('VIX / common observation',f'{snap["vix"]:.2f}' if finite(snap['vix']) else 'Unavailable')
-        st.caption('FRED VIXCLS · '+(snap['as_of'] or 'No common observation'))
-        answer['vix']=figure(snap['vix'],'FRED VIXCLS',snap['as_of'])
-    else:
-        st.metric('Market label',snap['label']);st.write(f'Normal position size × **{snap["multiplier"]:.2f}**')
-        if snap['stale']: st.warning(NOTES['stale'])
-        answer.update(snapshot=snap,label=snap['label'],multiplier=snap['multiplier'],close=state.answers(3).get('close'),sma=state.answers(3).get('sma'),vix=state.answers(4).get('vix'))
-    answer['confirmed']=st.checkbox('I confirm this observation' if n!=5 else 'I confirm the label and size adjustment',value=answer.get('confirmed',False),key=f'tour_confirm_{n}')
-
-
 def portfolio_review(answer):
     from src.quant.portfolio import compliance
     from src.ui.research import load_research
     _,_,table,_=load_research()
     holdings=st.session_state.get('holdings',pd.DataFrame({'ticker':['AAPL','JPM','XOM','JNJ'],'weight':[20.,20.,20.,20.]}))
     checks=compliance(holdings,table['Market cap proxy ($B)'].to_dict())
-    cash=100-float(holdings.weight.sum());reserve=answer.get('cash_reserve') or 0
-    checks['Cash reserve']= 'PASS' if cash>=reserve else 'FAIL'
+    cash=100-float(holdings.weight.sum());reserve=answer.get('cash_reserve')
+    checks['Cash reserve']='Incomplete — enter required cash reserve' if not finite(reserve) else 'PASS' if cash>=reserve else 'FAIL'
     st.dataframe(pd.DataFrame({'Check':checks.keys(),'Result':checks.values()}),hide_index=True,width='stretch')
     st.caption(f'Cash: {cash:g}% · Source: current local allocation, reviewed {state.research_date()}')
     answer.update(checks=checks,holdings=holdings.to_dict('records'),cash=figure(cash,'Current local allocation',state.research_date()))
@@ -94,11 +71,15 @@ def sector_work(n,answer):
         defaults=[{'Measurement':name,'Old estimate':None,'Current estimate':None,'Old FY':'','Current FY':'','Old date':'','As-of':'','Source':''} for name in REVISION_NAMES]
         data['revision_entries']=edit(data.get('revision_entries',defaults),'tour_revisions_'+sector)
         m.update(revisions(data['revision_entries'],state.research_date()))
-        st.dataframe(pd.DataFrame([{'Measurement':name,'Revision (%)':v['value'],'Dollar change':v['dollar_change'],'Status':v['percentage_status']} for name,v in revisions(data['revision_entries'],state.research_date()).items()]),hide_index=True,width='stretch')
+        st.dataframe(pd.DataFrame([{'Measurement':name,'Revision (%)':v['value'],'Dollar change':v['dollar_change'],'Status':v['percentage_status']} for name,v in revisions(data['revision_entries'],state.research_date()).items()] ).style.format(precision=2,na_rep='Unavailable — evidence required'),hide_index=True,width='stretch')
     if n in [7,9,11,12]:
         prices,_=get_prices();m.update(relative_strength(prices,sector,state.research_date()))
     if n==9:
-        st.dataframe(pd.DataFrame([{'Measurement':name,**value} for name,value in m.items() if name.startswith('Relative strength')]),hide_index=True,width='stretch')
+        with st.container(key='method_strength_number'):
+            reading=m.get('Relative strength 1M (pp)',{})
+            st.metric('1M sector return minus SPY',f"{reading['value']:+.2f} pp" if finite(reading.get('value')) else 'Unavailable — aligned price history required')
+            st.caption(reading.get('period','')+' · '+reading.get('source',''))
+        st.dataframe(pd.DataFrame([{'Measurement':name,**value} for name,value in m.items() if name.startswith('Relative strength')] ).style.format(precision=2,na_rep='Unavailable — evidence required'),hide_index=True,width='stretch')
     if n==10:
         st.info(ESTIMATES)
         v=data.setdefault('valuation_inputs',{})
@@ -110,9 +91,12 @@ def sector_work(n,answer):
         if reading.get('as_of','')>state.research_date():reading['value']=None
     data['score']=score_sector(m)
     if n in [11,12]:
-        st.dataframe(pd.DataFrame([{'Measurement':name,'Value':m.get(name,{}).get('value'),'Points':data['score']['scores'].get(name),'As-of':m.get(name,{}).get('as_of','')} for name in BANDS]),hide_index=True,width='stretch')
+        st.dataframe(pd.DataFrame([{'Measurement':name,'Value':m.get(name,{}).get('value') if finite(m.get(name,{}).get('value')) else 'Estimates required','Points':data['score']['scores'].get(name,'Incomplete'),'As-of':m.get(name,{}).get('as_of','')} for name in BANDS] ).style.format(precision=2,na_rep='Unavailable — evidence required'),hide_index=True,width='stretch')
         st.write('Method verdict: **'+data['score']['verdict']+'**')
         if n==11:
+            with st.container(key='method_points_number'):
+                st.metric('Relative strength 1M / points',str(data['score']['scores'].get('Relative strength 1M (pp)','Incomplete'))+' / 5')
+                st.caption('One measurement only. The final score still requires all seven inputs.')
             answer['score']=data['score']
             st.dataframe(pd.DataFrame(band_table()),hide_index=True,width='stretch')
             if data['score']['final'] is not None:st.json({k:v for k,v in data['score'].items() if k!='scores'})
@@ -123,10 +107,12 @@ def sector_work(n,answer):
             for etf,values in sectors.items():
                 values.setdefault('measurements',{}).update(relative_strength(prices,etf,state.research_date()))
                 values['score']=score_sector(values.get('measurements',{}))
-            st.dataframe(pd.DataFrame([{'ETF':k,'Verdict':v['score']['verdict'],'Final score':v['score']['final']} for k,v in sectors.items()]),hide_index=True,width='stretch')
+            st.dataframe(pd.DataFrame([{'ETF':k,'Verdict':v['score']['verdict'],'Final score':v['score']['final']} for k,v in sectors.items()] ).style.format(precision=2,na_rep='Unavailable — evidence required'),hide_index=True,width='stretch')
             qualifying=[k for k,v in sectors.items() if v['score']['verdict']=='Advance']
             answer['selected']=st.multiselect('Qualifying sectors to advance (zero is valid)',qualifying,default=[s for s in answer.get('selected',[]) if s in qualifying],max_selections=2,key='tour_selected_sectors')
             answer['rejected']=[k for k in sectors if k not in answer['selected']]
+            old={r['ETF']:r for r in answer.get('sector_decisions',[])}
+            answer['sector_decisions']=edit([old.get(k,{'ETF':k,'Decision':'Advance' if k in answer['selected'] else 'Pass / research further','Reason':'Required estimate inputs missing' if v['score']['verdict']=='Incomplete' else v['score']['verdict'],'Source':'Method evidence and user judgement','As-of':state.research_date()}) for k,v in sectors.items()],'tour_sector_decisions')
             if answer.get('sector_catalyst') or answer.get('sector_catalyst_date'):
                 answer['catalyst_timing']=catalyst_check(answer.get('sector_catalyst_date',''),state.answers(2).get('purchase_date',''),state.answers(2).get('sale_date',''))
                 st.write(answer['catalyst_timing'])
@@ -153,11 +139,11 @@ def candidate_work(n,answer):
         data['manual']=edit(rows,'tour_manual_'+ticker+'_'+label)
         if n==14:st.write('Applied market label: **'+label+'**')
         checks=screen_checks(data['manual'],label,business,state.research_date());data['checks']=checks
-        st.dataframe(pd.DataFrame(checks),hide_index=True,width='stretch')
+        st.dataframe(pd.DataFrame(checks).style.format(precision=2,na_rep="Unavailable — evidence required"),hide_index=True,width='stretch')
         exception=st.checkbox('Record an explicit filter exception',value=data.get('exception_requested',False),key=f'tour_exception_{n}_{ticker}')
         data['exception_requested']=exception
         if exception:data['exception_reason']=st.text_input('Required exception reason',value=data.get('exception_reason',''),key=f'tour_exception_reason_{n}_{ticker}')
-        data['verdict']='Specialist review required' if business!=BUSINESS_TYPES[0] else 'Incomplete' if any(c['Status']=='Incomplete' for c in checks) else 'Fails starting rules' if any(c['Status']=='Fail' for c in checks) else 'Passes recorded filters'
+        data['verdict']='Incomplete' if label=='Incomplete' else 'Specialist review required' if business!=BUSINESS_TYPES[0] else 'Incomplete' if any(c['Status']=='Incomplete' for c in checks) else 'Fails starting rules' if any(c['Status']=='Fail' for c in checks) else 'Passes recorded filters'
         st.write('Candidate status: **'+data['verdict']+'**')
     if n==15:st.info(NOTES['specialist'])
     if n==16:
@@ -165,6 +151,10 @@ def candidate_work(n,answer):
         eligible=[t for t in STOCKS if not selected or STOCKS[t] in selected]
         answer['finalists']=st.multiselect('Research finalists (zero to three)',eligible,default=[t for t in answer.get('finalists',[]) if t in eligible],max_selections=3,key='tour_finalists')
         if not selected:st.warning(NOTES['no_sector'])
+        reviewed=list(dict.fromkeys([*companies,*answer['finalists']]))
+        decisions={r['Ticker']:r for r in answer.get('candidate_decisions',[])}
+        if reviewed:
+            answer['candidate_decisions']=edit([decisions.get(t,{'Ticker':t,'Decision':'Finalist' if t in answer['finalists'] else 'Pass / research further','Reason':companies.get(t,{}).get('verdict','Needs further evidence'),'Source':'User research judgement','As-of':state.research_date()}) for t in reviewed],'tour_candidate_decisions')
         defaults=[]
         for t in answer['finalists']:
             if not any(e.get('Ticker')==t for e in answer.get('events',[])): defaults.append({'Ticker':t,'Event':'','Date':'','Source':'','As-of':'','Status':'Estimated','Possible benefit':'','Downside':''})
@@ -173,7 +163,7 @@ def candidate_work(n,answer):
             r['Timing']=catalyst_check(r.get('Date',''),state.answers(2).get('purchase_date',''),state.answers(2).get('sale_date',''))
             r['Verified']=bool(valid_source({'Source':r.get('Source'),'As-of':r.get('As-of'),'Period':'Event'}) and r.get('As-of','')<=state.research_date() and r.get('Status')=='Confirmed' and r.get('Event') and r['Timing']!='Dates required')
         answer['events']=rows
-        if rows:st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
+        if rows:st.dataframe(pd.DataFrame(rows).style.format(precision=2,na_rep="Unavailable — evidence required"),hide_index=True,width='stretch')
 
 
 def growth_inputs(answer):
@@ -205,7 +195,7 @@ def summary_markdown(answers):
     decision=answers.get('12',{})
     lines.extend(['',f'Sectors selected: {cell(", ".join(decision.get("selected",[])) or "None")}',f'Reasons: {cell(decision.get("sector_reason"))}','','## Company research',''])
     for key,value in answers.get('16',{}).items():
-        if key!='events':lines.append(f'- {key.replace("_"," ").title()}: {cell(", ".join(value) if isinstance(value,list) else value)}')
+        if key!='events':lines.append(f'- {key.replace("_"," ").title()}: {cell(", ".join(map(str,value)) if isinstance(value,list) else value)}')
     for event in answers.get('16',{}).get('events',[]):
         if not any(event.get(k) for k in ['Event','Date','Source']):continue
         lines.extend(['',f'Event: {cell(event.get("Ticker"))} · {cell(event.get("Event"))} · {cell(event.get("Date"))}',f'Source: {cell(event.get("Source"))} · As of: {cell(event.get("As-of"))} · {cell(event.get("Status"))}',f'Timing: {cell(event.get("Timing"))}'])
@@ -248,29 +238,46 @@ def render_tour_panel(current_page):
     n=st.session_state.tour_step;step=STEPS[n-1]
     if current_page!=step['page']:return
     a=state.answers(n)
-    previous_research=a.get('research_date') if n==2 else None
-    with st.container(border=True,key='method_coach'):
+    with st.container(border=True,key='method_work'):
         st.caption(PHASES[step['phase']]+f' · Step {n} of 20')
-        st.progress(n/20)
-        st.subheader(step['title'])
-        for title,key in [('Do this','do_this'),("What you’re looking at",'whats_shown'),('Why this step is here','why_here')]:
-            st.markdown(f'**{title}**');st.write(step[key].replace('$',r'\$'))
-        st.markdown('**Record it**')
-        for spec in step['record_spec']:field(spec,a,n)
-        if n==2 and previous_research and previous_research!=a.get('research_date'):
-            for dependent in [3,4,5]:
-                state.answers(dependent)['confirmed']=False
-                st.session_state.pop(f'tour_confirm_{dependent}',None)
-        if n in [3,4,5]:market_view(n,a)
+        st.subheader(step['title'] if n!=2 else 'Market first')
+        if n in [1,2]:
+            st.markdown('**Market → Sector → Stock → Price**')
+            st.caption('One research decision at a time. Douglas will show you where to look.')
+        if n==16:
+            with st.container(key='notebook_handoff'):
+                st.markdown('**Your research notebook**')
+                plan=state.answers(2)
+                st.write('Research: '+plan['research_date']+' · Purchase: '+plan['purchase_date']+' · Sale: '+plan['sale_date'])
+                st.caption('Dates, evidence, chosen ideas and rejected ideas are recorded with sources and timestamps.')
+                st.markdown('<a href="/Notebook" target="_self">Open research notebook →</a>',unsafe_allow_html=True)
+        if n!=2:
+            for spec in step['record_spec']:field(spec,a,n)
+        if n in [3,4,5]:
+            prices,_=get_prices();vix,_=get_fred('VIXCLS');snap=market_snapshot(prices,vix,state.research_date())
+            if n==3:a.update(close=figure(snap['close'],'Yahoo adjusted closes',snap['as_of']),sma=figure(snap['sma'],'Yahoo / 200-day average',snap['as_of']),trend=snap['trend'])
+            if n==4:a['vix']=figure(snap['vix'],'FRED VIXCLS',snap['vix_as_of'])
+            if n==5:a.update(snapshot=snap,label=snap['label'],multiplier=snap['multiplier'],close=figure(snap['close'],'Yahoo adjusted closes',snap['as_of']),sma=figure(snap['sma'],'Yahoo / 200-day average',snap['as_of']),vix=figure(snap['vix'],'FRED VIXCLS',snap['vix_as_of']))
+            a['confirmed']=st.checkbox('I confirm this observation' if n!=5 else 'I confirm the label and size adjustment',value=a.get('confirmed',False),key=f'tour_confirm_{n}')
         if n==6:portfolio_review(a)
         if n in [7,8,9,10,11,12]:sector_work(n,a)
+        if n==16:
+            with st.expander('Research notebook / edit the holding window',expanded=st.session_state.get('douglas_bubble',0)>=14):
+                from src.ui.notebook import date_editor
+                date_editor('handoff')
         if n in [13,14,15,16]:candidate_work(n,a)
         if n==17:growth_inputs(a)
+        if n==18:
+            from src.data.sec import get_fundamentals
+            facts,_=get_fundamentals();ticker=state.answers(17).get('examine_first',state.answers(13).get('ticker','AAPL'))
+            st.caption('Annual actuals / '+ticker+' · Compare period ends and filing dates. These are not forecasts.')
+            if not facts.empty:st.dataframe(facts.loc[facts.ticker==ticker,['metric','value','period','filed','tag']],hide_index=True,width='stretch')
+            else:st.info('Unavailable — SEC filing observations are missing.')
         if n==19:
             from src.ui.research import load_research
             _,_,table,_=load_research();ticker=state.answers(17).get('examine_first',state.answers(13).get('ticker','AAPL'))
             st.info(ESTIMATES)
-            st.dataframe(table.loc[[ticker],['Revenue growth (%)','EPS growth (%)']],width='stretch')
+            st.dataframe(table.loc[[ticker],['Revenue growth (%)','EPS growth (%)']].style.format(precision=2,na_rep='Unavailable — filing history'),width='stretch')
             st.caption(NOTES['annual_substitute'])
             a['figures']={name:figure(a.get(name),a.get('estimate_source',''),a.get('estimate_asof',''),a.get('claim_kind',''),a.get('estimate_period','')) for name in ['ntm_revenue_growth','ntm_eps_growth']}
             a['status']='Recorded analyst estimate' if all(finite(a.get(k)) for k in ['ntm_revenue_growth','ntm_eps_growth']) and a.get('estimate_source') and a.get('estimate_period') and a.get('claim_kind')=='Analyst estimate' and a.get('eps_profitable')=='Yes' and a.get('estimate_asof','')<=state.research_date() else 'Incomplete / claim type requires review'
@@ -279,32 +286,8 @@ def render_tour_panel(current_page):
         st.session_state.tour_answers=clean(st.session_state.tour_answers)
         try:state.persist()
         except ValueError as e:st.error(str(e))
-        if st.session_state.tour_last_saved:
-            st.success('Phase records saved locally.')
-            with st.expander('What the app saved'):st.json([{'record_type':t,'entry':v} for t,k,v in st.session_state.tour_last_saved])
-        back,nextcol=st.columns(2)
-        if back.button('Back',disabled=n==1,key='tour_back'):state.move(-1)
-        if nextcol.button('Begin' if n==1 else 'Finish walkthrough' if n==20 else 'Next',type='primary',key='tour_next'):
-            error=validation(n,state.answers(n))
-            if error:st.error(error)
-            else:
-                try:state.move(1)
-                except ValueError as e:st.error(str(e))
-        # This control stays in the same place, immediately below navigation at every step.
-        if st.button('Skip to workspace',key='tour_skip'):
-            try:state.skip();st.rerun()
-            except ValueError as e:st.error(str(e))
-        st.caption(DISCLAIMER)
-    # Each new step starts at the coach header, without jumping while a field is edited.
-    focus=st.components.v2.component('guided_step_focus',js="""
-export default function({parentElement,data}) {
-  if(parentElement.dataset.step===String(data.step)) return;
-  parentElement.dataset.step=String(data.step);
-  const frame=requestAnimationFrame(()=>document.querySelector('.st-key-method_coach')?.scrollIntoView({block:'start',behavior:'instant'}));
-  return ()=>cancelAnimationFrame(frame);
-}
-""",isolate_styles=False)
-    focus(data={'step':n},key='guided_step_focus')
+    from src.ui.douglas import render
+    render(n,validation)
 
 
 def render_method_chart():

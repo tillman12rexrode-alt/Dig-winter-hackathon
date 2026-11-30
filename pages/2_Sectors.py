@@ -7,25 +7,57 @@ from src.data.prices import get_prices
 from src.data.universe import SECTORS,MEMBERS
 from src.quant.sector_score import score_sectors
 from src.quant.metrics import risk,total_return
-header("Sector screener", "11 sectors / four transparent signals / one research shortlist")
+header("Sector screener", "Forecasts → performance → valuation / complete evidence before a verdict")
 prices,status=get_prices();source_note(status)
 if prices.empty: footer();st.stop()
 frame=score_sectors(prices)
-c=st.columns(4)
-for col,(title,value) in zip(c,[("12–1 momentum","35%"),("Relative strength","25%"),("Sample breadth","20%"),("Volatility penalty","20%")]): col.metric(title,value)
-st.caption("Z-scores compare the 11 ETFs today. Relative strength averages 3M and 6M return differences versus SPY. Breadth uses only the 3–4 demo stocks in each sector, not the full ETF. Higher volatility subtracts from the score.")
-view=frame[['Rank','Sector','Composite','Momentum_z','Relative_strength_z','Breadth_z','Volatility_z']].copy()
-# Color cells without requiring a separate plotting dependency.
-def tint(value: float) -> str:
-    """Style signed component values without implying a trade recommendation."""
-    return 'color: #027a48' if value>0 else 'color: #b42318' if value<0 else ''
-view=view.rename(columns={'Momentum_z':'Momentum z','Relative_strength_z':'Strength z','Breadth_z':'Breadth z','Volatility_z':'Volatility z'})
-st.dataframe(view.style.format({x:'{:.2f}' for x in view.select_dtypes('float').columns}).map(tint,subset=['Composite']),height=425,width='stretch')
+from datetime import date
+from src.tour import state
+from src.tour.engine import relative_strength,score_sector,band_table,revisions,valuation,finite
+from content.method_steps import BANDS,REVISION_NAMES
+from src.tour.panel import edit,field
+state.init()
+with st.container(key='sector_scorecard'):
+    st.subheader('The method / seven measurements')
+    st.caption('1–5 points each. Forecast 40% · Performance 40% · Valuation 20%. All seven inputs are required; a partial score is never a final score.')
+    sectors=st.session_state.tour_answers.setdefault('sectors',{})
+    rows=[]
+    for etf,name in SECTORS.items():
+        data=sectors.setdefault(etf,{'measurements':{}});m=data.setdefault('measurements',{})
+        m.update(relative_strength(prices,etf,state.research_date()))
+        if data.get('revision_entries'):m.update(revisions(data['revision_entries'],state.research_date()))
+        v=data.get('valuation_inputs',{})
+        m['Forward P/E premium (%)']=valuation(v.get('current'),v.get('average'),v.get('source'),v.get('asof'),v.get('definition'),v.get('comparable'),state.research_date())
+        score=data['score']=score_sector(m)
+        row={'ETF':etf,'Sector':name}
+        for measure in BANDS:
+            value=m.get(measure,{}).get('value')
+            row[measure]=f'{value:.2f}' if finite(value) else 'Estimates required'
+            row[measure+' / points']=str(score['scores'].get(measure,'Incomplete'))
+        row.update({k.title():f'{score[k]:.2f}' if finite(score[k]) else 'Incomplete' for k in ['forecast','performance','valuation','final']})
+        row['Verdict']=score['verdict'];rows.append(row)
+    st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
+    with st.expander('Enter sourced estimates / view scoring bands'):
+        etf=st.selectbox('Sector evidence',list(SECTORS),format_func=lambda x:f'{x} / {SECTORS[x]}',key='permanent_sector')
+        data=sectors[etf]
+        st.info('Estimates required. Annual reported results cannot substitute for forecasts. Compare the same fiscal year, with exact 30- and 90-day snapshot dates.')
+        defaults=[{'Measurement':n,'Old estimate':None,'Current estimate':None,'Old FY':'','Current FY':'','Old date':'','As-of':'','Source':''} for n in REVISION_NAMES]
+        data['revision_entries']=edit(data.get('revision_entries',defaults),'sector_estimates_'+etf)
+        v=data.setdefault('valuation_inputs',{})
+        for spec in [('current','number','Current forward P/E'),('average','number','Five-year average forward P/E'),('source','text','Valuation source'),('asof','date','Valuation as-of date'),('definition','text','Earnings definition and forecast period')]:field(spec,v,'permanent_'+etf)
+        v['comparable']=st.checkbox('Same earnings definition and monthly five-year observations',value=v.get('comparable',False),key='sector_comparable_'+etf)
+        if st.button('Save sector evidence',key='sector_save'):
+            state.persist();st.rerun()
+        st.dataframe(pd.DataFrame(band_table()),hide_index=True,width='stretch')
+with st.expander('Separate price-behaviour ranking'):
+    st.caption('Momentum 43.75% · relative strength 31.25% · volatility penalty 25%. Original weights redistributed after removing breadth. Breadth unavailable: the demo member sets are too small to measure a sector. This is not the method score.')
+    st.dataframe(frame[['Rank','Sector','Composite','Momentum_z','Relative_strength_z','Volatility_z']].style.format(precision=2,na_rep='Unavailable — insufficient history'),width='stretch')
 left,right=st.columns([1,1.7])
-with left: chart(px.bar(frame.reset_index(),x='Composite',y='Sector',orientation='h',color='Composite',color_continuous_scale=['#f97066','#f2f4f7','#465fff']),"Composite ranking")
+with left: chart(px.bar(frame.reset_index(),x='Composite',y='Sector',orientation='h',color='Composite',color_continuous_scale=['#f97066','#f2f4f7','#465fff']),"Separate price-behaviour composite")
 with right:
     data=prices[list(SECTORS)].tail(253);chart(px.line(data/data.iloc[0]*100),"Sector performance / rebased to 100")
 st.subheader("Inside the sector")
+st.caption("Beta uses up to 252 aligned daily returns versus SPY. A negative observed beta is retained, never changed to fit an expected sign.")
 from src.tour.state import selected_sector
 requested=selected_sector() if st.session_state.get('tour_active') else frame.index[0]
 sector=st.selectbox('Sector',list(frame.index),index=list(frame.index).index(requested),format_func=lambda s:f'{s} / {SECTORS[s]}',key='sector_members_'+requested)
@@ -33,6 +65,6 @@ rows=[]
 for ticker in MEMBERS[sector]:
     rr=risk(prices[ticker],prices.SPY)
     rows.append({'Ticker':ticker,'Adjusted close ($)':prices[ticker].iloc[-1],'3M return (%)':total_return(prices[ticker],63)*100,'1Y return (%)':total_return(prices[ticker],252)*100,'Volatility (%)':rr['volatility']*100,'Beta':rr['beta']})
-st.dataframe(pd.DataFrame(rows).style.format(precision=2),hide_index=True,width='stretch')
+st.dataframe(pd.DataFrame(rows).style.format(precision=2,na_rep="Unavailable — insufficient history"),hide_index=True,width='stretch')
 st.caption("Click a column heading to sort. Rankings describe historical price behaviour; investigate business fundamentals and catalysts separately.")
 footer()

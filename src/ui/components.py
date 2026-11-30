@@ -6,7 +6,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[2]
 DISCLAIMER = 'Research and educational tool. Not investment advice. Not a recommendation to buy or sell any security.'
-PAGES=[('/', 'Dashboard',''),('/Screener','Stock screener','Stock screener'),('/Sectors','Sector rotation','Sector screener'),('/Stock','Company snapshot','Stock research'),('/Watchlists','Watchlists','Watchlists'),('/Charts','Chart studio','Chart studio'),('/Portfolio','Portfolio','Portfolio & rules'),('/Macro','Macro dashboard','Macro dashboard'),('/Options','Options lab','Options laboratory')]
+PAGES=[('/', 'Dashboard',''),('/Screener','Stock screener','Stock screener'),('/Sectors','Sector rotation','Sector screener'),('/Stock','Company snapshot','Stock research'),('/Watchlists','Watchlists','Watchlists'),('/Charts','Chart studio','Chart studio'),('/Portfolio','Portfolio','Portfolio & rules'),('/Macro','Macro dashboard','Macro dashboard'),('/Notebook','Notebook','Research notebook')]
 
 @st.cache_data(show_spinner=False)
 def font_faces() -> str:
@@ -24,7 +24,7 @@ def command_palette() -> None:
     from src.quant.research import COMPANIES
     from src.data.universe import TICKERS,SECTORS
     choices={f'{ticker} · {COMPANIES[ticker][0] if ticker in COMPANIES else SECTORS.get(ticker,"S&P 500")+" ETF"}':('pages/3_Stock.py' if ticker in COMPANIES else 'pages/8_Charts.py',ticker) for ticker in TICKERS}
-    files={'/':'app.py','/Screener':'pages/6_Screener.py','/Sectors':'pages/2_Sectors.py','/Stock':'pages/3_Stock.py','/Watchlists':'pages/7_Watchlists.py','/Charts':'pages/8_Charts.py','/Portfolio':'pages/5_Portfolio.py','/Macro':'pages/4_Macro.py','/Options':'pages/1_Options.py'}
+    files={'/':'app.py','/Screener':'pages/6_Screener.py','/Sectors':'pages/2_Sectors.py','/Stock':'pages/3_Stock.py','/Watchlists':'pages/7_Watchlists.py','/Charts':'pages/8_Charts.py','/Portfolio':'pages/5_Portfolio.py','/Macro':'pages/4_Macro.py','/Notebook':'pages/9_Notebook.py'}
     choices.update({f'Tool · {label}':(files[route],None) for route,label,_ in PAGES})
     selected=st.selectbox('Search',list(choices),index=None,placeholder='Type a company, ticker or function')
     if st.button('Open',type='primary',disabled=selected is None):
@@ -61,6 +61,9 @@ def header(title: str,subtitle: str,home: bool=False) -> None:
         if st.button('Search stocks, ETFs or tools',icon=':material/search:',shortcut='Mod+K',width='stretch',key='command_search'):
             command_palette()
     b.markdown('<div class="topbar-note">DIG Investing</div>',unsafe_allow_html=True)
+    if not st.session_state.tour_active:
+        from src.ui.notebook import add_note
+        add_note(title)
     from src.tour.panel import render_tour_panel
     page={'Dashboard':'Home','Macro dashboard':'Macro','Portfolio & rules':'Portfolio','Sector screener':'Sectors','Stock screener':'Screener','Chart studio':'Charts','Stock research':'Stock'}.get(title,title)
     render_tour_panel('Home' if home else page)
@@ -77,6 +80,8 @@ def source_note(status: str) -> None:
 
 def footer() -> None:
     """Display the educational scope on every research screen."""
+    hover_cleanup=st.components.v2.component('dig_hover_cleanup',js=(ROOT/'assets/chart-hover.js').read_text(),isolate_styles=False)
+    hover_cleanup(key='dig_hover_cleanup')
     st.markdown(f'<div class="foot">DIG Investing · Local research workspace<br>{DISCLAIMER}</div>',unsafe_allow_html=True)
 
 def chart(fig,title: str='') -> None:
@@ -90,4 +95,28 @@ def chart(fig,title: str='') -> None:
         elif trace.type=='pie': trace.marker.colors=palette
     fig.update_xaxes(gridcolor='#f0f2f6',zerolinecolor='#e4e7ec')
     fig.update_yaxes(gridcolor='#f0f2f6',zerolinecolor='#e4e7ec')
+    # A zero-filled area must not force a financial time series to a zero baseline.
+    import numpy as np
+    axes={}
+    line_axes={t.yaxis or 'y' for t in fig.data if t.type=='scatter' and t.mode!='markers'}
+    for trace in fig.data:
+        if trace.type=='scatter' and (trace.yaxis or 'y') in line_axes and trace.y is not None:
+            if trace.fill=='tozeroy':trace.fill=None
+            values=np.asarray(trace.y,dtype=float);values=values[np.isfinite(values)]
+            if len(values):axes.setdefault(trace.yaxis or 'y',[]).extend(values)
+    for axis,values in axes.items():
+        existing=getattr(fig.layout,'yaxis'+axis[1:],None)
+        if existing is not None and existing.range is not None:continue
+        low,high=min(values),max(values);pad=(high-low)*.05 or max(abs(low)*.05,.01)
+        fig.update_layout(**{('yaxis'+axis[1:]):dict(range=[low-pad,high+pad],autorange=False)})
+    fig.update_layout(hovermode='closest',hoverdistance=15,legend=dict(y=-.3))
+    # Plotly point labels stay beside their points; the legend has its own lower row.
+    fig.update_traces(hoverlabel=dict(namelength=24))
     st.plotly_chart(fig,width='stretch')
+
+
+def metric_value(value,fmt=',.2f',prefix='',suffix=''):
+    """Do not format NaN or missing history as a financial observation."""
+    import math
+    try:return prefix+format(float(value),fmt)+suffix if math.isfinite(float(value)) else 'Unavailable — source/history required'
+    except (ValueError,TypeError):return 'Unavailable — source/history required'

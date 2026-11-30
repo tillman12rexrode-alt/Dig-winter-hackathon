@@ -31,7 +31,7 @@ defaults=['Company','Price ($)','1D return (%)','1M return (%)','P/E','RSI 14','
 columns=st.multiselect('Visible columns',list(table.columns),default=[c for c in config.get('columns',defaults) if c in table],key='watch_columns_'+name)
 notes=st.text_area('Research notes',value=config.get('notes',''),key='watch_notes_'+name,height=80,max_chars=5000)
 view=table.loc[tickers,columns]
-if len(view): st.dataframe(view.style.format(precision=2,na_rep='N/A'),width='stretch',height=min(550,80+36*len(view)))
+if len(view): st.dataframe(view.style.format(precision=2,na_rep='Unavailable — missing source/history'),width='stretch',height=min(550,80+36*len(view)))
 else: st.info('This list is empty. Choose a few stocks or ETFs above and save your changes.')
 a,b,c=st.columns([1,1,2])
 with a: csv_download(view,'dig-watchlist','watch_csv')
@@ -48,7 +48,7 @@ conditions=st.data_editor(pd.DataFrame(config.get('conditions',[]),columns=['Tic
 valid=True
 try:
     checked=check_conditions(table,conditions.to_dict('records'),tickers)
-    if len(checked): st.dataframe(checked,hide_index=True,width='stretch')
+    if len(checked): st.dataframe(checked.style.format(na_rep="Unavailable — source/history required"),hide_index=True,width='stretch')
 except ValueError as e:
     valid=False;st.warning(str(e))
 if st.button('Save watchlist changes',type='primary',disabled=not valid):

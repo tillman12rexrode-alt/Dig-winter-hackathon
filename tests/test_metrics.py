@@ -19,7 +19,7 @@ def test_zscore_and_weights():
     p=pd.DataFrame(100*np.exp(np.cumsum(rng.normal(.0002,.01,(300,len(TICKERS))),axis=0)),columns=TICKERS)
     s=score_sectors(p)
     assert len(s)==11 and s.Composite.notna().all()
-    assert np.allclose(s.Composite,.35*s.Momentum_z+.25*s.Relative_strength_z+.2*s.Breadth_z-.2*s.Volatility_z)
+    assert np.allclose(s.Composite,.4375*s.Momentum_z+.3125*s.Relative_strength_z-.25*s.Volatility_z)
 
 from src.quant.portfolio import validate_holdings,compliance
 from src.quant.fundamentals import peer_percentile
@@ -32,3 +32,23 @@ def test_portfolio_rules_and_validation():
     with pytest.raises(ValueError): validate_holdings(pd.DataFrame({'ticker':['AAPL','AAPL'],'weight':[20,20]}))
     with pytest.raises(ValueError): validate_holdings(pd.DataFrame({'ticker':['AAPL'],'weight':[101]}))
     assert peer_percentile(10,[5,15])[0]==50
+
+
+def test_seed_beta_independent_reference_and_positive_large_caps():
+    p=pd.read_csv('data/seed/prices.csv',index_col='date',parse_dates=True)
+    for ticker in ['SPY','XOM','CVX','COP','AAPL','MSFT','TSLA']:
+        r=p[[ticker]].rename(columns={ticker:'stock'}).join(p.SPY.rename('market')).pct_change(fill_method=None).dropna().tail(252)
+        reference=np.linalg.lstsq(np.column_stack([np.ones(len(r)),r.market]),r.stock,rcond=None)[0][1]
+        assert risk(p[ticker],p.SPY)['beta']==pytest.approx(reference,abs=1e-10)
+    for ticker in ['AAPL','MSFT','TSLA']:
+        assert risk(p[ticker],p.SPY)['beta']>0
+    # A negative observed relationship must never be silently made positive.
+    assert risk(p.XOM,p.SPY)['beta']<0
+
+
+def test_missing_daily_prices_do_not_create_bridged_returns():
+    from src.quant.metrics import aligned_returns,relative_return
+    p=pd.Series([100.,110.,np.nan,121.,133.1])
+    b=pd.Series([100.,101.,102.,103.,104.])
+    assert aligned_returns(p,b).index.tolist()==[1,4]
+    assert relative_return(p,b,2)==pytest.approx((133.1/110-1)-(104/101-1))

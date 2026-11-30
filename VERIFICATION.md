@@ -1,3 +1,21 @@
+# Current verification — November 30, 2026
+
+- **73 tests pass**, including all pages with outbound networking blocked, every tour step and Skip, Back/resume, complete-evidence sector scoring, missing-value filters, notebook history/export, and the five-flight cap. Dependency checks pass.
+- Fresh Yahoo adjusted-price downloads were compared with all 52 seed symbols across 1,255 dates: no missing source observations; maximum difference $0.000367 from precision. `data/seed/price_audit.json` records the timestamp and seed hash. The local market cache also matches the seed. Tesla's 2026-11-27 adjusted close is exactly $400, not a fallback.
+- An independent least-squares regression reproduces the energy betas. Negative historical observations are preserved rather than forced positive. SPY against itself is 1.0; AAPL/MSFT/TSLA test positive on this fixed snapshot. Daily risk returns no longer bridge missing prices, and relative strength uses common start/end dates. Volatility, momentum and population z-score conventions were reviewed.
+- The permanent Macro panel shows SPY $728.32 versus SMA200 $730.98 on 2026-11-27, VIX 26.80 on 2026-11-26, Red and 50% of normal size. Missing/stale inputs produce Incomplete without a multiplier. Latest observation dates are separate and visible.
+- The primary sector table shows all seven measurements and their individual bands, the three group scores, weighted final and verdict. Missing forecasts leave the final Incomplete. The separate price ranking gives breadth zero weight and redistributes the other weights.
+- Line-chart axes use finite data bounds plus 5% padding. Dashboard baskets always show SPY rebased to the same start. Tooltips have an SVG plot-area clip; browser checks observed six hover SVG children on the sector chart and zero after leaving it. The legend occupies a separate lower row.
+- Ran all 20 lessons end to end in the browser, including an explicitly incomplete finalist and the no-finalist path. Verified Back preserves the assessment, real summary downloads, completion cleanup, notebook persistence across reload, a sourced open question and a real notebook download. A candidate-decision export crash found in this run was fixed and covered by a regression test.
+- Ran all 20 lessons with actual macOS Reduce Motion enabled. Every step had one real spotlight and no overlap between spotlight and speech controls. Bob, propeller and flight styles were disabled. Restored the original system setting afterward.
+- Following the character revision, browser-verified the five 600 ms number callouts: SMA200, VIX, normal size, one-month relative strength and its individual points. Each robot landing had zero overlap with its target. The first help line appeared once; Back revisits had zero-second transitions. SQLite retained exactly five unique flight targets. Skip removed both robot and spotlight. Rechecked the new independent avatar with actual Reduce Motion enabled: no bob/spin, zero-second transition and immediately readable bubble. Restored the original setting again.
+- **Real geometry-based spotlight used**, not the fallback. Stable Streamlit container keys identify targets. Component rerenders explicitly dispose prior overlays/listeners, preventing cumulative dimming. Compact and desktop layouts were checked; screenshot: `docs/screenshots/douglas-number-callout.png`.
+- Test research lives only in `/tmp/dig-douglas-qa.db`. User watchlists, formulas and saved research are preserved. No new dependency, data pipeline, push or deployment was introduced. Forward estimates still require sourced manual entry; Price is not built.
+
+---
+
+## Earlier verification history
+
 # Verification record
 
 Verified November 30, 2026 in the local GitHub Desktop checkout.

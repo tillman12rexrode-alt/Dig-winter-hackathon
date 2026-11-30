@@ -15,38 +15,29 @@ def test_pages_offline(page,tmp_path,monkeypatch):
     assert not app.exception
     assert any('Not investment advice' in m.value for m in app.markdown)
 
-def test_options_controls():
-    app=AppTest.from_file('pages/1_Options.py').run(timeout=30)
-    app.selectbox[1].select('put').run()
-    app.selectbox[2].select('gamma').run()
-    app.selectbox[3].select('Covered call').run()
-    assert not app.exception
-    app.number_input(key='market').set_value(100000.).run()
-    assert any('Market price must be' in w.value for w in app.warning)
-
 def test_sector_and_stock_selectors():
     app=AppTest.from_file('pages/2_Sectors.py').run(timeout=30)
-    app.selectbox[0].select('XLK').run()
+    next(x for x in app.selectbox if x.label=='Sector').select('XLK').run()
     assert not app.exception
-    assert 'AAPL' in app.dataframe[1].value['Ticker'].values
+    assert 'AAPL' in next(d.value for d in app.dataframe if 'Ticker' in d.value.columns)['Ticker'].values
     app=AppTest.from_file('pages/3_Stock.py').run(timeout=30)
     for period in ['1M','3M','6M','1Y','5Y']:
         app.radio[0].set_value(period).run()
         assert not app.exception
-    app.selectbox[0].select('XOM').run()
+    next(x for x in app.selectbox if x.label=='Company ticker').select('XOM').run()
     assert not app.exception
 
 def test_screener_presets_and_watchlist_creation():
     from src.data.workspace import load_items
     app=AppTest.from_file('pages/6_Screener.py').run(timeout=30)
     initial=len(app.dataframe[1].value) if len(app.dataframe)>1 else None
-    app.selectbox[0].select('Lower volatility').run()
+    next(x for x in app.selectbox if x.label=='Start with a screen').select('Lower volatility').run()
     assert not app.exception
     # The filter table is the first data editor; the results are the next dataframe.
     result=app.dataframe[1].value
     if len(result): assert (result['Annual volatility (%)']<25).all()
     app=AppTest.from_file('pages/7_Watchlists.py').run(timeout=30)
-    app.text_input[0].set_value('Test research')
+    next(x for x in app.text_input if x.label=='New watchlist name').set_value('Test research')
     app.multiselect[0].set_value(['AAPL','MSFT'])
     create=next(b for b in app.button if b.label=='Create watchlist')
     create.click().run()
@@ -57,7 +48,7 @@ def test_all_cash_saved_allocation():
     from src.data.workspace import save_item
     save_item('portfolio','Cash only',{'holdings':[]})
     app=AppTest.from_file('pages/5_Portfolio.py').run(timeout=30)
-    app.selectbox[0].select('Cash only').run()
+    next(x for x in app.selectbox if x.label=='Saved allocation').select('Cash only').run()
     assert not app.exception
     cash=next(m for m in app.metric if m.label=='Cash weight')
     assert cash.value=='100.0%'

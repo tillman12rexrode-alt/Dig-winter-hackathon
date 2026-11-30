@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from src.data.universe import STOCKS, SECTORS, TICKERS
 from src.quant.fundamentals import stock_metrics
-from src.quant.metrics import total_return
+from src.quant.metrics import total_return,aligned_returns,relative_return
 
 TECHNICAL_DEFINITIONS = {
 '1D return (%)':'Adjusted-close change over one trading interval.',
@@ -61,12 +61,12 @@ def indicators(series: pd.Series) -> pd.DataFrame:
 def technical_metrics(series: pd.Series, benchmark: pd.Series, rf: float) -> dict[str,float]:
     """Derive 27 price and risk metrics with missing-history checks."""
     s=series.dropna(); ind=indicators(s);last=ind.iloc[-1]
-    returns=s.pct_change(fill_method=None).dropna().tail(252)
-    aligned=pd.concat([s.rename('stock'),benchmark.rename('spy')],axis=1).dropna().pct_change(fill_method=None).dropna().tail(252)
+    returns=series.sort_index().pct_change(fill_method=None).dropna().tail(252)
+    aligned=aligned_returns(series,benchmark).tail(252)
     down=float(np.sqrt(np.mean(np.minimum(returns,0)**2))*np.sqrt(252)) if len(returns) else np.nan
     result={name:total_return(s,n)*100 for name,n in [('1D return (%)',1),('1W return (%)',5),('1M return (%)',21),('3M return (%)',63),('6M return (%)',126),('1Y return (%)',252)]}
     result['3Y CAGR (%)']=((s.iloc[-1]/s.iloc[-757])**(1/3)-1)*100 if len(s)>756 else np.nan
-    result['3M vs SPY (pp)']=(total_return(s,63)-total_return(benchmark,63))*100
+    result['3M vs SPY (pp)']=relative_return(series,benchmark,63)*100
     for n in [20,50,200]: result[f'SMA {n} ($)']=float(last[f'SMA {n}'])
     for n in [50,200]: result[f'Above SMA {n} (%)']=(s.iloc[-1]/last[f'SMA {n}']-1)*100
     for name in ['MACD','MACD signal','Bollinger upper','Bollinger lower']: result[name+' ($)']=float(last[name])

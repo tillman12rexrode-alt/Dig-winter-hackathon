@@ -16,7 +16,7 @@ def figure(value, source, as_of, kind='Actual result', period=''):
 
 
 def market_label(close,sma,vix,stale=False):
-    if not all(finite(x) for x in (close,sma,vix)): return 'Yellow',.75
+    if stale or not all(finite(x) for x in (close,sma,vix)): return 'Incomplete',None
     if close<sma and vix>20: return 'Red',.5
     if close>sma and vix<20 and not stale: return 'Green',1.
     return 'Yellow',.75
@@ -26,13 +26,13 @@ def market_snapshot(prices,vix,research_date):
     cut=pd.Timestamp(research_date)
     spy=prices.SPY.dropna().loc[:cut] if 'SPY' in prices else pd.Series(dtype=float)
     vv=vix.dropna().loc[:cut]
-    common=spy.index.intersection(vv.index)
-    if not len(common): return dict(close=None,sma=None,vix=None,as_of='',stale=True,label='Yellow',multiplier=.75,trend='Unavailable')
-    stamp=common[-1];history=spy.loc[:stamp]
-    close=float(history.iloc[-1]);sma=float(history.tail(200).mean()) if len(history)>=200 else None
-    value=float(vv.loc[stamp]);stale=(cut-stamp).days>5
+    stamp=spy.index[-1] if len(spy) else None;vstamp=vv.index[-1] if len(vv) else None
+    close=float(spy.iloc[-1]) if len(spy) else None
+    sma=float(spy.tail(200).mean()) if len(spy)>=200 else None
+    value=float(vv.iloc[-1]) if len(vv) else None
+    stale=stamp is None or vstamp is None or (cut-stamp).days>5 or (cut-vstamp).days>5
     label,mult=market_label(close,sma,value,stale)
-    return dict(close=close,sma=sma,vix=value,as_of=str(stamp.date()),stale=stale,label=label,multiplier=mult,trend='Unavailable' if sma is None else 'Above' if close>sma else 'Below' if close<sma else 'Equal')
+    return dict(close=close,sma=sma,vix=value,as_of=str(stamp.date()) if stamp is not None else '',vix_as_of=str(vstamp.date()) if vstamp is not None else '',stale=stale,label=label,multiplier=mult,trend='Unavailable' if sma is None or close is None else 'Above' if close>sma else 'Below' if close<sma else 'Equal')
 
 
 def relative_strength(prices,sector,research_date):
@@ -79,11 +79,11 @@ def valuation(current,average,source,asof,definition,comparable,research_date=No
 def score_sector(measurements):
     values={name:measurements.get(name,{}).get('value') for name in BANDS}
     periods={measurements.get(n,{}).get('period') for n in REVISION_NAMES if measurements.get(n,{}).get('period')}
-    if any(not finite(x) for x in values.values()) or len(periods)>1: return dict(verdict='Incomplete',scores={},forecast=None,performance=None,valuation=None,final=None)
     scores={}
     for name,bands in BANDS.items():
         v=values[name]
-        scores[name]=(5-sum(v>b for b in bands)) if name=='Forward P/E premium (%)' else 1+sum(v>=b for b in bands)
+        if finite(v):scores[name]=(5-sum(v>b for b in bands)) if name=='Forward P/E premium (%)' else 1+sum(v>=b for b in bands)
+    if any(not finite(x) for x in values.values()) or len(periods)>1: return dict(verdict='Incomplete',scores=scores,forecast=None,performance=None,valuation=None,final=None)
     forecast=sum(scores[n] for n in REVISION_NAMES)/4
     performance=(scores['Relative strength 1M (pp)']+scores['Relative strength 3M (pp)'])/2
     val=scores['Forward P/E premium (%)'];final=.4*forecast+.4*performance+.2*val

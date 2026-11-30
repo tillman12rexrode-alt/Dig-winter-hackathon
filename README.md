@@ -23,13 +23,13 @@ Open the printed localhost URL. The app loads committed cached data without netw
 
 - **Dashboard:** ticker cards, hypothetical basket performance, saved watchlist preview, sector returns and market movers. Customize visible panels and pinned tickers, then save a named layout.
 - **Stock screener:** 40 stocks, 48 metrics plus price, editable numeric rules, All/Any logic, sector/name filters, selectable columns, scatter plots and saved screens. Add results to a watchlist.
-- **Sector rotation:** the original 11-sector weighted z-score table, component values, return chart and member drilldown.
+- **Sector rotation:** seven-input method scorecard, 1–5 bands, sourced manual forecasts, complete-evidence verdicts, a separately labelled price-behaviour ranking, return chart and member drilldown.
 - **Company snapshot:** searchable company profiles, valuation/growth/profitability/balance-sheet/risk groups, 27 technical/price metrics, annual fiscal-history table, peer comparisons, source links and PDF snapshots.
 - **Watchlists:** named persistent lists of the existing stocks and ETFs; editable symbols, notes, columns and Above/Below conditions. Compare list performance and export tables or JSON.
 - **Chart studio:** up to eight assets, adjusted prices/rebased prices/returns/relative-price ratios, SMA/EMA/Bollinger overlays, RSI/MACD, correlations, FRED comparison and a safe arithmetic formula builder with saved templates.
 - **Portfolio:** saved target-weight allocations, an illustrative buy-and-hold comparison against SPY, exposure/correlations, risk measures and the four DIG rule checks.
-- **Macro:** Treasury curve, spread/inversion, CPI, unemployment, VIX and real GDP growth, with FRED series IDs and observation dates.
-- **Options lab:** European Black-Scholes, five Greeks, implied volatility, dated FRED Treasury input, historical volatility, parity and editable 2–4-leg payoff strategies.
+- **Macro:** permanent SPY/SMA200 chart, latest dated inputs, market label and size adjustment, followed by Treasury curve, spread, CPI, unemployment, VIX and GDP.
+- **Research notebook:** editable dates, market reads, sector evidence and rejections, finalists and passes, open questions, timestamped decision history and Markdown export.
 
 **Cmd/Ctrl+K** opens company, ETF and function search from every page. The native Streamlit shortcut does not use `/`.
 
@@ -67,13 +67,12 @@ External requests have timeouts and dated fallbacks. A 24-hour cache window limi
 
 - Prices are adjusted daily closes, not executable quotes. All screens and watchlist conditions refer to the cached observation date.
 - Annual financial ratios are not LTM, consensus or forecasts. Matching fiscal-period ends are required for accounting ratios. Market cap and related multiples are proxies using adjusted price × dated reported shares; splits/issuance can distort them. Missing metrics stay N/A.
-- Sector breadth and percentiles use only the 3–4 selected stocks per sector, with selection/survivorship bias. The sector composite is 35% 12–1 momentum +25% 3M/6M relative strength +20% sample breadth −20% volatility, using population z-scores. It is not the guide's forecast-revision scorecard and has no claimed predictive edge.
+- Breadth is unavailable with the small demo member sets and has zero weight. The separate price-behaviour composite redistributes the remaining weights: 43.75% momentum +31.25% relative strength −25% volatility. The primary method score uses 40% forecast +40% performance +20% valuation and requires all seven inputs. Peer percentiles still use small comparison groups and are descriptive only.
 - Technical returns use 1/5/21/63/126/252 trading intervals. RSI 14 uses Wilder smoothing. MACD is EMA12−EMA26 with EMA9 signal. Bollinger bands use 20 days and two population standard deviations. Range highs/lows are adjusted closes, not intraday extremes. Tooltips define the remaining metrics.
 - Risk uses up to 252 aligned simple returns. Sharpe applies the latest Treasury proxy to historical mean returns. Downside deviation uses all days with negative returns clipped below zero; Sortino uses that zero target.
 - Dashboard watchlist baskets are hypothetical and equal-weight rebalanced daily. Portfolio history is a separate buy-and-hold illustration: starting target weights turn into fixed positions, cash earns zero and weights drift. Neither is actual account performance, a trade ledger, a strategy backtest or a future-return estimate.
 - Watchlist conditions are evaluated when the page opens. No background worker, notifications, news triggers or streaming feed exists.
 - Formulas accept approved metric names, finite numbers, parentheses and + − * / only. No Python execution, functions, powers or imports are permitted. Formula inputs use displayed units; zero denominators and missing inputs give N/A. Formulas describe the current snapshot, not historical valuation series.
-- Options are European/no-dividend Black-Scholes with constant rates and volatility. DGS3MO is an editable continuous-rate proxy, not a bootstrapped zero curve. Delta/gamma are per dollar, vega/rho per percentage point, theta per calendar day. IV is bracketed between 0 and 500%; premiums at arbitrage boundaries have no stable implied-volatility answer. Payoffs omit fees/financing; stock legs use the entered spot as cost basis.
 - No analyst-consensus data, dividend history, actual ETF holding exposure, news/transcript aggregation, global multi-asset feeds, auth/subscriptions, broker connections or actual-account P&L is claimed. See the feature review for why each is deferred.
 
 ## Exports and design
@@ -86,7 +85,7 @@ The light interface follows the supplied fintech dashboard reference with white 
 
 Tests include financial math, period matching, indicator calculations, filtering/missing values, formula restrictions, saved workspace round trips, workbook/PDF outputs, portfolio history, and every page with network blocked and an empty market cache. Test workspaces are isolated from the user's saved research. See `VERIFICATION.md` for the current result.
 
-Suggested screenshots: Dashboard, Stock screener with a preset, Watchlists, Company snapshot technicals, Chart studio, Options lab, Portfolio and Macro.
+Suggested screenshots: Dashboard, Stock screener with a preset, Watchlists, Company snapshot technicals, Chart studio, Research notebook, Portfolio and Macro.
 
 Research and educational tool. Not investment advice. Not a recommendation to buy or sell any security.
 
@@ -97,10 +96,14 @@ Home begins with an original spinning auger over textured earth, drilling into t
 
 ### Guided Method
 
-Choose **Start the guided method** on Home. The 20-step coach moves through the actual dashboard, Macro, Portfolio, Sectors, Screener, Charts and Company screens. Each step has an action, definitions, the reason for its place in the process, and a small record form. Back preserves entries; Skip ends the coach on the current page. Use Continue method to resume a saved draft, or Replay the guided method after completion or skipping.
+Choose **Start the guided method** on Home. Douglas, an original spherical SVG robot, introduces Market → Sector → Stock → Price through short speech bubbles and real spotlight cutouts on the actual pages. Back preserves entries and Skip to workspace is always available. Continue resumes the saved step and bubble.
 
-The coach teaches Market → Sector → Stock. Price is explicitly marked as not built. Estimate revisions, forward valuation, NTM figures, traded-volume checks and specialist-business measures need sourced manual inputs; missing evidence stays Incomplete. A sector score requires all seven comparable inputs. The existing price-based sector ranking remains separately labelled.
+Five number callouts can animate per walkthrough: SMA200, VIX, position-size multiplier, one-month relative strength and its individual point score. Each flight lasts 600 ms. The first has a one-time “Oh, let me just help you find it” bubble; later callouts move directly on Next. Returning to an already visited number does not add a flight. Other lessons remain docked. Reduced motion disables travel, hover bob and propeller rotation.
 
-Local SQLite tables `rotation_log`, `sector_heat_list`, `watchlist_backlog` and `catalyst_calendar` store phase records with research dates and source/as-of details. `tour_progress` stores resumable drafts. These tables live in the ignored personal workspace database. Saved method records and research-run history are available from Home, with a Markdown summary download. No additional feed, account or spreadsheet tracker is needed.
+Research date defaults to today, purchase to the next regular US equity trading day, and sale to 30 calendar days out. The opening has no date form. Douglas teaches the holding window with catalysts in Phase 2; dates are always editable in the notebook. The calendar includes regular exchange holidays, not unforeseen exchange closures.
 
-Teaching copy and input specifications are in `content/method_steps.py`; calculations, navigation, records and the native coach panel are in `src/tour/`.
+The notebook keeps dated, sourced evidence and the reasoning behind choices and rejections. Its append-only timeline survives Replay and app restarts. Exports include the complete timestamped history. Personal research stays in the ignored `data/workspace.db`; testing uses isolated workspaces. Existing watchlists and saved formulas remain intact.
+
+Missing forecasts are never inferred from annual results. Manual estimate inputs require comparable periods, dates and sources. An incomplete sector has no weighted final score. Price remains explicitly unbuilt, and the Options page and navigation have been removed.
+
+Teaching copy is in `content/douglas_script.py`; `content/method_steps.py` is a compatibility import. Logic, records and native controls remain in `src/tour/`, with the SVG and browser positioning code in `assets/`.

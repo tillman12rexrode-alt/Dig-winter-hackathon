@@ -39,7 +39,7 @@ metrics={t:stock_metrics(t,prices,facts,rf) for t in weights.index}
 vol=float(np.sqrt(weights.to_numpy()@(returns.cov()*252).to_numpy()@weights.to_numpy())) if len(weights) else 0.
 beta=sum(weights[t]*metrics[t]['Beta'] for t in weights.index)
 cash=100-holdings.weight.sum()
-c=st.columns(3);c[0].metric('Portfolio beta',f'{beta:.2f}');c[1].metric('Annual volatility',f'{vol*100:.2f}%');c[2].metric('Cash weight',f'{cash:.1f}%')
+c=st.columns(3);c[0].metric('Portfolio beta',f'{beta:.2f}' if pd.notna(beta) else 'Unavailable — price history');c[1].metric('Annual volatility',f'{vol*100:.2f}%' if pd.notna(vol) else 'Unavailable — price history');c[2].metric('Cash weight',f'{cash:.1f}%')
 st.caption('Risk uses 252 daily returns and constant target weights. Cash has zero beta and volatility. Historical estimates are not loss limits.')
 performance,exposure,rules=st.tabs(['Performance illustration','Exposure & correlation','Allocation rules'])
 with performance:

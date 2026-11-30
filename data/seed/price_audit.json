@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-11-30T14:43:09.247632+00:00",
+  "source": "Yahoo Finance, fresh auto_adjust=True download",
+  "seed_sha256": "d8984c1a632411bca553b8b6bfd23d566fa409b3b28368098366b81e7f719b17",
+  "symbols": 52,
+  "dates_compared": 1255,
+  "max_absolute_difference": 0.0003662109375,
+  "missing_source_values": 0,
+  "note": "Negative energy betas reproduce on fresh source data. TSLA 2026-11-27 adjusted close is exactly 400.00. Values are observations, not fallback constants."
+}

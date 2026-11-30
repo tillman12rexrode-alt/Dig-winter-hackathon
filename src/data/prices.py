@@ -22,8 +22,8 @@ def get_prices(refresh: bool=False) -> tuple[pd.DataFrame,str]:
         except Exception: pass
     if payload:
         frame=pd.DataFrame(payload['rows']).set_index('date');frame.index=pd.to_datetime(frame.index)
-        return frame,'Using cached data from '+str(frame.index[-1].date())+' / Yahoo adjusted close'
+        return frame,'Using cached data from '+str(frame.index[-1].date())+' / Yahoo adjusted close · source-verified seed history (2026-11-30 audit)'
     try:
         frame=pd.read_csv(cache.SEED/'prices.csv',index_col='date',parse_dates=True)
-        return frame,'Using seed data from '+str(frame.index[-1].date())+' / Yahoo adjusted close'
+        return frame,'Using seed data from '+str(frame.index[-1].date())+' / Yahoo adjusted close · source-verified seed history (2026-11-30 audit)'
     except (OSError,ValueError): return pd.DataFrame(),'Price data unavailable. Run scripts/setup_data.py when connected.'

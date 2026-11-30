@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-label="Douglas, a flying cream-coloured research robot">
+<defs><radialGradient id="dougShell" cx="32%" cy="28%" r="75%"><stop stop-color="#fff"/><stop offset=".65" stop-color="#fffdf1"/><stop offset="1" stop-color="#ead9ba"/></radialGradient><radialGradient id="dougGlass"><stop stop-color="#243260"/><stop offset="1" stop-color="#080f2d"/></radialGradient><filter id="dougBlur"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<ellipse cx="100" cy="208" rx="37" ry="5" fill="#23304d" opacity=".14" filter="url(#dougBlur)"/>
+<g class="douglas-body">
+<path d="M100 61V27" stroke="#23304d" stroke-width="5"/>
+<g class="douglas-propeller" style="transform-origin:100px 25px"><path d="m100 25-64-14 48 23 16-9 63 14-47-23Z" fill="#fffdf1" stroke="#ded6c6" stroke-width="1"/><path d="m100 25-13-17 7 14 6 3 14 17-8-14Z" fill="#d4dced"/><circle cx="100" cy="25" r="4" fill="#465fff"/></g>
+<path d="M88 59V52q0-7 12-7t12 7v7" fill="#d1ac8f"/>
+<g class="douglas-arm arm-left"><path d="M52 111Q25 126 24 168" fill="none" stroke="#273044" stroke-width="5" stroke-linecap="round"/><path d="M24 166q-20 7-5 34l5-22 7 22q13-26-7-34Z" fill="#fffdf4" stroke="#d6bd9e" stroke-width="2"/></g>
+<g class="douglas-arm arm-right"><path d="M148 111q27 15 28 57" fill="none" stroke="#273044" stroke-width="5" stroke-linecap="round"/><path d="M176 166q-20 7-5 34l5-22 7 22q13-26-7-34Z" fill="#fffdf4" stroke="#d6bd9e" stroke-width="2"/></g>
+<circle cx="100" cy="110" r="59" fill="url(#dougShell)" stroke="#d6c7b2" stroke-width="1.5"/>
+<path d="M66 62q-10 18-12 31l31 11 8-46M130 59l-7 22 28 19M57 139l20-9 17 35M126 163l-2-21 27-14" fill="none" stroke="#758098" stroke-width="1.4"/>
+<ellipse cx="47" cy="111" rx="12" ry="20" fill="#dac1a4"/><ellipse cx="153" cy="111" rx="13" ry="20" fill="#e3cbb0"/>
+<g class="douglas-eye"><circle cx="100" cy="112" r="29" fill="#10182f"/><circle cx="100" cy="112" r="24" fill="url(#dougGlass)" stroke="#8fa0de" stroke-width="1.6"/><circle cx="100" cy="112" r="18" fill="#465fff" opacity=".18"/><ellipse cx="89" cy="101" rx="10" ry="8" transform="rotate(-35 89 101)" fill="#fff" opacity=".65"/><circle cx="113" cy="125" r="3" fill="#bfdfff" opacity=".75"/></g>
+<path class="douglas-smile" d="M89 149q11 9 22 0" fill="none" stroke="#465fff" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="131" cy="140" r="2.5" fill="#465fff"/>
+</g></svg>
