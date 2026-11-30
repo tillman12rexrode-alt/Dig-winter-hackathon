@@ -25,6 +25,9 @@ company,description=COMPANIES[ticker]
 st.subheader(company)
 st.caption(description+' '+SECTORS[STOCKS[ticker]]+' sector. Static company profile; verify current business details in the filings.')
 facts,fstatus=get_fundamentals();rf,rstatus=risk_free()
+with st.container(key='financial_periods'):
+    own=facts[facts.ticker==ticker] if not facts.empty else pd.DataFrame()
+    st.caption('Annual actuals / '+ticker+' · Latest fiscal period: '+str(own.period.max())+' · Latest filing: '+str(own.filed.max()) if not own.empty else 'SEC annual reporting periods unavailable.')
 values=stock_metrics(ticker,prices,facts,rf)
 tech=technical_metrics(prices[ticker],prices.SPY,rf)
 metrics={**values,**tech}

@@ -1,3 +1,19 @@
+# Current verification — follow-up bug report, November 30, 2026
+
+See [the full report, including unabridged audit stdout](docs/PRICE_AUDIT_REPORT.md).
+
+- **77 tests pass**, dependency checks and whitespace checks pass.
+- Forced a fresh 52-symbol adjusted-price fetch through the existing loader; committed 1,254 dates to CSV/SQLite. SPY self-beta is 1.0, median stock correlation 0.255200, zero dropped join rows, no six-decimal standard-deviation duplicates across all 52 series. Removed the blanket source-verification label. Reproducibility from one provider is not independent certification.
+- Completed all 20 lessons with the merged speech/input surface. Checked real spotlight targets, five 600 ms number flights, the single helper line, Back/Skip, saved records and summary download. Actual reduced-motion setting disabled flight/spin/bob; restored after testing. No duplicate narration card or cumulative overlays.
+- Reloaded home twice without automatic intro replay; explicit Replay/Skip still work. localStorage now persists first playback.
+- Browser checked real RS readings and complete performance with pending forecasts/valuation; overall stays Incomplete. Exercised all four labelled sample verdicts; real evidence stayed unchanged and no sample source entered saved research.
+- Browser confirmed two basket chart traces (Starter list and SPY) and a bounded data-range axis. Existing shared 5% line-axis padding retained.
+- Final screenshot: `docs/screenshots/douglas-merged-guide.png`. User workspace preserved; QA research is separate. No new dependency, pipeline, push or deployment.
+
+---
+
+## Earlier verification before this follow-up
+
 # Current verification — November 30, 2026
 
 - **73 tests pass**, including all pages with outbound networking blocked, every tour step and Skip, Back/resume, complete-evidence sector scoring, missing-value filters, notebook history/export, and the five-flight cap. Dependency checks pass.

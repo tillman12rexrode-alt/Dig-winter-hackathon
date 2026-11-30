@@ -10,7 +10,7 @@ from src.data.universe import STOCKS,SECTORS
 
 header('Dashboard','',home=True)
 prices,facts,table,rf=load_research(include_etfs=True)
-st.title('Your research dashboard')
+with st.container(key='dashboard_heading'):st.title('Your research dashboard')
 st.markdown('<p class="dashboard-tagline">Dig beneath the price. Follow your ideas from the market to the company.</p>',unsafe_allow_html=True)
 lists=workspace_items('watchlist');layouts=workspace_items('layout')
 with st.popover('Customize dashboard',icon=':material/tune:'):

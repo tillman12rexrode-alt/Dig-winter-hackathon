@@ -21,7 +21,8 @@ selection=st.selectbox('Saved allocation',['Working allocation',*saved])
 default=pd.DataFrame({'ticker':['AAPL','JPM','XOM','JNJ'],'weight':[20.,20.,20.,20.]})
 start=pd.DataFrame(saved[selection]['holdings'],columns=['ticker','weight']) if selection in saved else st.session_state.get('holdings',default)
 st.caption('Target weights are percentages of total value. The remainder is cash. Save an allocation to keep it after a restart; no brokerage account is connected.')
-h=st.data_editor(start,num_rows='dynamic',hide_index=True,width='stretch',column_config={'ticker':st.column_config.SelectboxColumn('Ticker',options=list(STOCKS),required=True),'weight':st.column_config.NumberColumn('Weight (%)',min_value=0.,max_value=100.,required=True)},key='holdings_editor_'+selection)
+with st.container(key='allocation_table'):
+    h=st.data_editor(start,num_rows='dynamic',hide_index=True,width='stretch',column_config={'ticker':st.column_config.SelectboxColumn('Ticker',options=list(STOCKS),required=True),'weight':st.column_config.NumberColumn('Weight (%)',min_value=0.,max_value=100.,required=True)},key='holdings_editor_'+selection)
 try: holdings=validate_holdings(h)
 except ValueError as e: st.error(str(e));footer();st.stop()
 st.session_state.holdings=holdings

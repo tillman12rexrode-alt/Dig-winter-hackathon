@@ -130,6 +130,7 @@ def lines_for_step(n):
     if n==3:lines=[ANCHORS['SPY vs its 200-day average']]
     if n==4:lines=[ANCHORS['The VIX']]
     if n==8:lines=[ANCHORS['Estimate revisions'],ANCHORS['The same-year trap'],ANCHORS['Missing estimates data']]
+    if n==8:lines=lines+["The missing estimates stay missing. Turn on ‘Show worked example with sample estimates’ to see the arithmetic. Every example input is labelled sample, and your real research verdict stays Incomplete."]
     if n==11:lines=lines+[ANCHORS['Value trap']]
     if n==12:lines=lines+[ANCHORS['When nothing qualifies']]
     if n==15:lines=[ANCHORS['Business types']]

@@ -87,7 +87,7 @@ def test_every_coach_step_and_skip(n):
     app.session_state['tour_last_saved']=[]
     app.run(timeout=30)
     assert not app.exception
-    assert any(s.value==(STEPS[n-1]['title'] if n!=2 else 'Market first') for s in app.subheader)
+    assert any('douglas-title' in m.value and STEPS[n-1]['title'] in m.value for m in app.markdown)
     if n==6:
         checks=next(d.value for d in app.dataframe if 'Check' in d.value.columns)
         assert checks.loc[checks.Check=='Cash reserve','Result'].iloc[0].startswith('Incomplete')
@@ -156,3 +156,27 @@ def test_replay_clears_previous_phase_notification():
     assert not app.exception
     assert app.session_state['tour_step']==1
     assert app.session_state['tour_last_saved']==[]
+
+
+def test_complete_performance_does_not_create_a_partial_final():
+    m={'Relative strength 1M (pp)':figure(3,'prices','2026-11-27'),'Relative strength 3M (pp)':figure(5,'prices','2026-11-27')}
+    score=score_sector(m)
+    assert score['performance']==4 and score['forecast'] is None and score['valuation'] is None
+    assert score['verdict']=='Incomplete' and score['final'] is None
+    del m['Relative strength 1M (pp)']
+    assert score_sector(m)['performance'] is None
+
+
+def test_sample_scenarios_are_explicit_and_do_not_modify_real_evidence():
+    from src.tour.examples import SAMPLE_VALUES,sample_inputs
+    for verdict in SAMPLE_VALUES:
+        sample=sample_inputs(verdict,'2026-11-30')
+        assert score_sector(sample)['verdict']==verdict
+        assert all(v['kind']=='Sample' and 'SAMPLE' in v['source'] for v in sample.values())
+    app=AppTest.from_file('pages/2_Sectors.py').run(timeout=30)
+    app.run(timeout=30)  # Let empty manual-entry defaults settle before comparing evidence.
+    original=json.dumps(app.session_state['tour_answers']['sectors'],sort_keys=True)
+    app.toggle(key='sector_sample_example').set_value(True).run()
+    assert not app.exception
+    assert json.dumps(app.session_state['tour_answers']['sectors'],sort_keys=True)==original
+    assert any('based on sample estimates, not live data' in m.value for m in app.markdown)

@@ -18,7 +18,8 @@ price_tab,macro_tab,formula_tab=st.tabs(['Prices & indicators','Macro comparison
 with price_tab:
     initial=st.query_params.get('ticker','AAPL')
     if initial not in TICKERS: initial='AAPL'
-    symbols=st.multiselect('Compare symbols',TICKERS,default=list(dict.fromkeys([initial,'SPY'])),max_selections=8)
+    with st.container(key='chart_symbol_picker'):
+        symbols=st.multiselect('Compare symbols',TICKERS,default=list(dict.fromkeys([initial,'SPY'])),max_selections=8)
     a,b,c=st.columns(3)
     period=a.selectbox('Time range',['1M','3M','6M','1Y','5Y'],index=3)
     mode=b.selectbox('Chart transformation',['Rebase to 100','Return (%)','Adjusted price ($)','First / second ratio'])
@@ -40,7 +41,7 @@ with price_tab:
                 values=ind[name].reindex(data.index)
                 if mode!='Adjusted price ($)': values=values/base[symbols[0]]*100-(100 if mode=='Return (%)' else 0)
                 fig.add_scatter(x=data.index,y=values,name=f'{symbols[0]} {name}',line=dict(dash='dot',width=1.4))
-        chart(fig,'Asset comparison')
+        with st.container(key='asset_comparison'):chart(fig,'Asset comparison')
         indicator=st.selectbox('Indicator panel',['None','RSI 14','MACD'])
         if indicator!='None':
             ind=indicators(prices[symbols[0]]).reindex(data.index)

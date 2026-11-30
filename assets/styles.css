@@ -127,3 +127,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .douglas-in-flight .arm-left,.douglas-in-flight .arm-right{transform:none!important}
 @media(prefers-reduced-motion:reduce){.douglas-flyer{transition:none!important;transform:none!important}}
 @media(max-width:600px){.st-key-douglas_controls{padding-top:100px}}
+/* One narration surface; recording controls live immediately beneath the speech. */
+.st-key-douglas_controls{width:430px!important;padding:16px 20px;gap:8px!important}
+.st-key-douglas_controls .douglas-art{display:none}
+.douglas-bubble{height:auto;min-height:135px}.douglas-bubble p{margin:8px 0;font-size:13px;line-height:1.55}
+.douglas-title{font-size:14px!important;line-height:1.4;margin:10px 0 0!important;color:#243248}
+.douglas-bubble small{position:static;display:block;margin:8px 0}
+.st-key-douglas_inputs{max-height:calc(100vh - 380px);overflow-y:auto;overflow-x:hidden;padding:0 4px 0 0}
+.st-key-douglas_inputs [data-testid="stVerticalBlock"]{gap:8px}.st-key-douglas_inputs p,.st-key-douglas_inputs label{font-size:11px!important}
+.st-key-douglas_inputs h3{font-size:14px!important}
+.douglas-active [data-testid="stMainBlockContainer"]{padding-right:480px}
+@media(max-width:1149px){.douglas-active [data-testid="stMainBlockContainer"]{padding-right:24px;padding-bottom:650px}.st-key-douglas_controls{width:min(430px,calc(100vw - 24px))!important;padding:14px 18px}.st-key-douglas_inputs{max-height:min(38vh,calc(100vh - 365px))}}
+@media(max-width:600px){.st-key-douglas_controls{padding-top:14px}.douglas-bubble{min-height:115px}.douglas-bubble p{font-size:12px}.st-key-douglas_inputs{max-height:min(38vh,calc(100vh - 365px))}}

@@ -17,7 +17,7 @@ from src.tour.engine import relative_strength,score_sector,band_table,revisions,
 from content.method_steps import BANDS,REVISION_NAMES
 from src.tour.panel import edit,field
 state.init()
-with st.container(key='sector_scorecard'):
+with st.container(key='sector_method'):
     st.subheader('The method / seven measurements')
     st.caption('1–5 points each. Forecast 40% · Performance 40% · Valuation 20%. All seven inputs are required; a partial score is never a final score.')
     sectors=st.session_state.tour_answers.setdefault('sectors',{})
@@ -34,9 +34,44 @@ with st.container(key='sector_scorecard'):
             value=m.get(measure,{}).get('value')
             row[measure]=f'{value:.2f}' if finite(value) else 'Estimates required'
             row[measure+' / points']=str(score['scores'].get(measure,'Incomplete'))
-        row.update({k.title():f'{score[k]:.2f}' if finite(score[k]) else 'Incomplete' for k in ['forecast','performance','valuation','final']})
+        row.update({k.title():f'{score[k]:.2f}' if finite(score[k]) else 'Pending' for k in ['forecast','performance','valuation','final']})
         row['Verdict']=score['verdict'];rows.append(row)
-    st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
+    ordered=['ETF','Sector','Relative strength 1M (pp)','Relative strength 1M (pp) / points','Relative strength 3M (pp)','Relative strength 3M (pp) / points','Performance','Forecast','Valuation','Final','Verdict']
+    with st.container(key='sector_scorecard'):
+        st.dataframe(pd.DataFrame(rows)[ordered+[c for c in rows[0] if c not in ordered]],hide_index=True,width='stretch')
+    selected=state.selected_sector();readings=sectors[selected]['measurements']
+    st.caption(selected+' / computed from prices. Performance can be complete while the overall verdict remains Incomplete.')
+    columns=st.columns(2)
+    for i,name in enumerate(['Relative strength 1M (pp)','Relative strength 3M (pp)']):
+        with columns[i]:
+            with st.container(key='sector_strength' if i==0 else 'sector_strength_3m'):
+                value=readings[name]['value'];points=sectors[selected]['score']['scores'].get(name)
+                st.metric(name,f'{value:+.2f} pp' if finite(value) else 'Unavailable')
+                st.caption(f'{points} / 5 points' if points else 'Price history required')
+    with st.container(key='sector_method_weights'):
+        selected=state.selected_sector();score=sectors[selected]['score']
+        st.caption(selected+' / group scores — real research')
+        cols=st.columns(3)
+        cols[0].metric('Forecast / 40%',f"{score['forecast']:.2f} / 5" if finite(score['forecast']) else 'Pending — estimates required')
+        with cols[1]:
+            with st.container(key='sector_performance_group'):
+                st.metric('Performance / 40%',f"{score['performance']:.2f} / 5" if finite(score['performance']) else 'Pending — price history required')
+        cols[2].metric('Valuation / 20%',f"{score['valuation']:.2f} / 5" if finite(score['valuation']) else 'Pending — estimates required')
+        st.caption('Overall: '+score['verdict']+' · A final score requires all seven measurements.')
+    with st.container(key='worked_example_control'):
+        sample=st.toggle('Show worked example with sample estimates',value=False,key='sector_sample_example')
+    if sample:
+        from src.tour.examples import sample_inputs,SAMPLE_VALUES
+        st.warning('Worked example only. All seven example inputs, including performance, are SAMPLE. The real scorecard above is unchanged; sample evidence is not saved as research.')
+        scenario=st.selectbox('Verdict to study',list(SAMPLE_VALUES),key='sample_verdict')
+        m=sample_inputs(scenario,state.research_date())
+        examples=pd.DataFrame([{'Measurement':k,'Sample value':v['value'],'Origin':'SAMPLE'} for k,v in m.items()])
+        edited=st.data_editor(examples,disabled=['Measurement','Origin'],hide_index=True,width='stretch',key='sample_values_'+scenario)
+        for r in edited.to_dict('records'):m[r['Measurement']]['value']=r['Sample value']
+        result=score_sector(m)
+        st.dataframe(pd.DataFrame([{'Measurement':k,'Value (SAMPLE)':v['value'],'1–5 points':result['scores'].get(k),'Origin':'SAMPLE'} for k,v in m.items()]).style.format(precision=2,na_rep='Incomplete'),hide_index=True,width='stretch')
+        st.write(f"Forecast {result['forecast']} × 40% + Performance {result['performance']} × 40% + Valuation {result['valuation']} × 20% = {result['final']}")
+        st.write('**'+result['verdict']+' — based on sample estimates, not live data.**')
     with st.expander('Enter sourced estimates / view scoring bands'):
         etf=st.selectbox('Sector evidence',list(SECTORS),format_func=lambda x:f'{x} / {SECTORS[x]}',key='permanent_sector')
         data=sectors[etf]

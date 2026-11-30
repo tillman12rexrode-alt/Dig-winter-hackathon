@@ -11,7 +11,7 @@ def drill_image() -> str:
     return 'data:image/svg+xml;base64,' + b64encode((ASSETS/'dig-drill.svg').read_bytes()).decode()
 
 def entrance_component():
-    """Introduce the analyst workflow, with a once-per-tab cinematic reveal."""
+    """Introduce the analyst workflow, with a once-per-browser cinematic reveal."""
     from src.tour import state
     from content.method_steps import DISCLAIMER
     state.init()
@@ -25,7 +25,7 @@ def entrance_component():
       <p class="dig-hero-description">Build a thesis through market context, sector comparisons, company research and valuation.</p>
       <div class="dig-hero-actions">{actions}</div>
       <p class="dig-method-disclaimer">{DISCLAIMER}</p>
-      <button class="dig-replay" type="button">Replay intro</button>
+      <button class="dig-replay dig-replay-intro" type="button">Replay intro</button>
       </div>
       <div class="dig-hero-object"><canvas class="dig-hero-drill" hidden role="img" aria-label="Slowly rotating silver spiral drill"></canvas><img src="{mark}" alt="Original silver spiral drill, DIG's mark"/></div>
     </section>

@@ -43,7 +43,8 @@ st.markdown(f'### {len(result)} matching stocks')
 display=result[columns].copy()
 for metric in unsuitable:
     if metric in display:display[metric]='Not applicable to this business type'
-st.dataframe(display.style.format(precision=2,na_rep='Unavailable — missing source/history'),width='stretch',height=440)
+with st.container(key='screen_results'):
+    st.dataframe(display.style.format(precision=2,na_rep='Unavailable — missing source/history'),width='stretch',height=440)
 a,b,c=st.columns([1,1,2])
 with a: csv_download(result[columns],'dig-screen','screen_csv')
 with b: add_to_watchlist(result.index.tolist(),'screen_watchlist')

@@ -45,7 +45,7 @@ def header(title: str,subtitle: str,home: bool=False) -> None:
             if i==0: links.append('<div class="nav-section">WORKSPACE</div>')
             if i==2: links.append('<div class="nav-section">RESEARCH</div>')
             active=home if route=='/' else title==page_title
-            current=' aria-current="page"' if active else ''
+            current=(' aria-current="page"' if active else '')+(' data-tour-id="notebook_nav"' if route=='/Notebook' else '')
             links.append(f'<a href="{route}" target="_self" aria-label="{label}" title="{label}"{current}>{compact_labels.get(route,label)}</a>')
         st.markdown('<nav class="dig-nav" aria-label="Research navigation">'+''.join(links)+'</nav>',unsafe_allow_html=True)
         from src.tour.state import sidebar

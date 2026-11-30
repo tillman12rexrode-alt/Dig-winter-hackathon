@@ -1,22 +1,23 @@
 export default function(component) {
   const root = component.parentElement.querySelector('.dig-intro');
   if (!root || root.dataset.ready) return;
+  window.__digIntroCleanup?.();
   root.dataset.ready = 'true';
   // Portal the cinematic above Streamlit's clipped main/side navigation layers.
   document.body.appendChild(root);
   const canvas = root.querySelector('canvas'), ctx = canvas.getContext('2d');
   const skip = root.querySelector('.dig-intro-skip');
-  const replay = component.parentElement.querySelector('.dig-replay');
+  const replay = component.parentElement.querySelector('.dig-replay-intro');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const key = 'dig-cinematic-v1';
   let frame, started, previous, pattern, width, height, ratio, returnFocus, running = false;
   const clamp = x => Math.max(0, Math.min(1, x));
   const ease = x => {x = clamp(x); return x*x*(3-2*x);};
-  const readSeen = () => {try {return sessionStorage.getItem(key);} catch {return false;}};
+  const readSeen = () => {try {return localStorage.getItem(key);} catch {return false;}};
   const finish = () => {
     cancelAnimationFrame(frame); running = false; root.hidden = true;
     document.documentElement.classList.remove('dig-intro-playing');
-    try {sessionStorage.setItem(key, 'seen');} catch { /* Storage is optional. */ }
+    try {localStorage.setItem(key, 'seen');} catch { /* Storage is optional. */ }
     document.removeEventListener('keydown', keyboard);
     if (returnFocus && document.contains(returnFocus)) returnFocus.focus({preventScroll:true});
   };
@@ -117,6 +118,7 @@ export default function(component) {
     frame=requestAnimationFrame(render);
   }
   function play() {
+    try {localStorage.setItem(key, 'seen');} catch { /* Storage may be unavailable. */ }
     if (reduced.matches) {finish();return;}
     cancelAnimationFrame(frame);returnFocus=document.activeElement;
     root.classList.remove('dig-intro-light','dig-intro-words','dig-intro-exit');
@@ -171,7 +173,7 @@ export default function(component) {
   window.addEventListener('resize',onResize);
   reduced.addEventListener('change',onReduced);
   if (!readSeen()) play();
-  return () => {
+  const cleanup = () => {
     cancelAnimationFrame(frame);cancelAnimationFrame(heroFrame);running=false;
     heroResize.disconnect();heroObserver.disconnect();
     document.removeEventListener('visibilitychange',visibility);
@@ -183,4 +185,6 @@ export default function(component) {
     startMethod?.removeEventListener('click',beginMethod);skipMethod?.removeEventListener('click',leaveMethod);
     root.remove();
   };
+  window.__digIntroCleanup=cleanup;
+  return cleanup;
 }

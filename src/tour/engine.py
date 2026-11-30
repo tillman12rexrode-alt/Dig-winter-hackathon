@@ -83,9 +83,10 @@ def score_sector(measurements):
     for name,bands in BANDS.items():
         v=values[name]
         if finite(v):scores[name]=(5-sum(v>b for b in bands)) if name=='Forward P/E premium (%)' else 1+sum(v>=b for b in bands)
-    if any(not finite(x) for x in values.values()) or len(periods)>1: return dict(verdict='Incomplete',scores=scores,forecast=None,performance=None,valuation=None,final=None)
-    forecast=sum(scores[n] for n in REVISION_NAMES)/4
-    performance=(scores['Relative strength 1M (pp)']+scores['Relative strength 3M (pp)'])/2
+    forecast=sum(scores[n] for n in REVISION_NAMES)/4 if all(n in scores for n in REVISION_NAMES) and len(periods)<=1 else None
+    performance=(scores['Relative strength 1M (pp)']+scores['Relative strength 3M (pp)'])/2 if all(n in scores for n in ['Relative strength 1M (pp)','Relative strength 3M (pp)']) else None
+    val=scores.get('Forward P/E premium (%)')
+    if any(not finite(x) for x in values.values()) or len(periods)>1: return dict(verdict='Incomplete',scores=scores,forecast=forecast,performance=performance,valuation=val,final=None)
     val=scores['Forward P/E premium (%)'];final=.4*forecast+.4*performance+.2*val
     negative=values['EPS revision 30d (%)']<0 and values['Revenue revision 30d (%)']<0
     verdict='Possible value trap' if val>=4 and negative else 'Avoid' if final<2.5 or negative else 'Advance' if final>=3.5 and forecast>=3 and values['Relative strength 1M (pp)']>0 and values['Relative strength 3M (pp)']>0 else 'Watch'

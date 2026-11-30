@@ -43,7 +43,9 @@ Copy that database to back up the local workspace. `DIG_WORKSPACE_DB=/path/to/wo
 
 ## Sources and dates
 
-Prices: 1,255 daily observations across 52 symbols (40 stocks, 11 sector ETFs and SPY), through **2026-11-27**, from Yahoo Finance adjusted closes.
+Prices: 1,254 daily observations across 52 symbols (40 stocks, 11 sector ETFs and SPY), through **2026-11-27**, from Yahoo Finance adjusted closes.
+
+The [full price audit and bug-fix report](docs/PRICE_AUDIT_REPORT.md) includes all 40 correlations, SPY self-beta, joins, return statistics and the seed constant scan. The November 30 provider refetch reproduces the previous prices within floating-point precision; it is not independent second-provider certification.
 
 Macro: eight FRED series. Treasury observations through **2026-11-25**, spread through **2026-11-27**, VIX through **2026-11-26**, CPI/unemployment through **2026-10-01**, and real GDP through **2026-07-01**. These are observation dates, not publication dates or claims of real-time availability.
 
@@ -58,6 +60,7 @@ python scripts/setup_data.py           # hydrate SQLite from committed seeds
 python scripts/setup_data.py --refresh # request prices when cache is expired
 python scripts/seed_fred.py            # refresh/export FRED seeds when expired
 python scripts/seed_sec.py             # refresh/export annual SEC seeds
+python scripts/audit_prices.py         # inspect covariance, joins and seed constants
 pytest -q
 ```
 
@@ -67,7 +70,7 @@ External requests have timeouts and dated fallbacks. A 24-hour cache window limi
 
 - Prices are adjusted daily closes, not executable quotes. All screens and watchlist conditions refer to the cached observation date.
 - Annual financial ratios are not LTM, consensus or forecasts. Matching fiscal-period ends are required for accounting ratios. Market cap and related multiples are proxies using adjusted price × dated reported shares; splits/issuance can distort them. Missing metrics stay N/A.
-- Breadth is unavailable with the small demo member sets and has zero weight. The separate price-behaviour composite redistributes the remaining weights: 43.75% momentum +31.25% relative strength −25% volatility. The primary method score uses 40% forecast +40% performance +20% valuation and requires all seven inputs. Peer percentiles still use small comparison groups and are descriptive only.
+- Breadth is unavailable with the small demo member sets and has zero weight. The separate price-behaviour composite redistributes the remaining weights: 43.75% momentum +31.25% relative strength −25% volatility. The primary method score uses 40% forecast +40% performance +20% valuation and requires all seven inputs for a final verdict. Complete groups still display while other groups are pending. An off-by-default, visibly labelled sample mode teaches all four verdicts without saving sample evidence as research. Peer percentiles still use small comparison groups and are descriptive only.
 - Technical returns use 1/5/21/63/126/252 trading intervals. RSI 14 uses Wilder smoothing. MACD is EMA12−EMA26 with EMA9 signal. Bollinger bands use 20 days and two population standard deviations. Range highs/lows are adjusted closes, not intraday extremes. Tooltips define the remaining metrics.
 - Risk uses up to 252 aligned simple returns. Sharpe applies the latest Treasury proxy to historical mean returns. Downside deviation uses all days with negative returns clipped below zero; Sortino uses that zero target.
 - Dashboard watchlist baskets are hypothetical and equal-weight rebalanced daily. Portfolio history is a separate buy-and-hold illustration: starting target weights turn into fixed positions, cash earns zero and weights drift. Neither is actual account performance, a trade ledger, a strategy backtest or a future-return estimate.

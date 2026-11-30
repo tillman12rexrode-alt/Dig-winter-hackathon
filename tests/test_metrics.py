@@ -52,3 +52,24 @@ def test_missing_daily_prices_do_not_create_bridged_returns():
     b=pd.Series([100.,101.,102.,103.,104.])
     assert aligned_returns(p,b).index.tolist()==[1,4]
     assert relative_return(p,b,2)==pytest.approx((133.1/110-1)-(104/101-1))
+
+
+def test_seed_joint_history_diagnostic_gates():
+    from src.data.universe import STOCKS
+    from src.quant.metrics import aligned_returns
+    p=pd.read_csv('data/seed/prices.csv',index_col='date',parse_dates=True)
+    returns={t:aligned_returns(p[t],p.SPY).tail(252) for t in STOCKS}
+    assert np.median([r.stock.corr(r.spy) for r in returns.values()])>.2
+    standard_deviations=p.pct_change(fill_method=None).tail(252).std(ddof=1).round(6)
+    assert standard_deviations.nunique()==len(p.columns)
+    assert risk(p.SPY,p.SPY)['beta']==pytest.approx(1.,abs=1e-10)
+
+
+def test_price_audit_reports_actual_join_and_all_seed_columns():
+    from scripts.audit_prices import audit
+    p=pd.read_csv('data/seed/prices.csv',index_col='date',parse_dates=True)
+    output,rows=audit(p,'test seed')
+    assert len(rows)==40 and rows.dropped.eq(0).all()
+    assert rows.overlap.eq(len(p)).all() and rows.n.eq(252).all()
+    assert 'SPY beta against SPY: 1.000000000000' in output
+    assert 'fundamentals.csv / value:' in output and 'prices.csv / TSLA:' in output

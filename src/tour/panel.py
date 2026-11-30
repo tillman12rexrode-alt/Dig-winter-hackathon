@@ -238,19 +238,7 @@ def render_tour_panel(current_page):
     n=st.session_state.tour_step;step=STEPS[n-1]
     if current_page!=step['page']:return
     a=state.answers(n)
-    with st.container(border=True,key='method_work'):
-        st.caption(PHASES[step['phase']]+f' · Step {n} of 20')
-        st.subheader(step['title'] if n!=2 else 'Market first')
-        if n in [1,2]:
-            st.markdown('**Market → Sector → Stock → Price**')
-            st.caption('One research decision at a time. Douglas will show you where to look.')
-        if n==16:
-            with st.container(key='notebook_handoff'):
-                st.markdown('**Your research notebook**')
-                plan=state.answers(2)
-                st.write('Research: '+plan['research_date']+' · Purchase: '+plan['purchase_date']+' · Sale: '+plan['sale_date'])
-                st.caption('Dates, evidence, chosen ideas and rejected ideas are recorded with sources and timestamps.')
-                st.markdown('<a href="/Notebook" target="_self">Open research notebook →</a>',unsafe_allow_html=True)
+    def render_inputs():
         if n!=2:
             for spec in step['record_spec']:field(spec,a,n)
         if n in [3,4,5]:
@@ -287,7 +275,7 @@ def render_tour_panel(current_page):
         try:state.persist()
         except ValueError as e:st.error(str(e))
     from src.ui.douglas import render
-    render(n,validation)
+    render(n,validation,render_inputs)
 
 
 def render_method_chart():
