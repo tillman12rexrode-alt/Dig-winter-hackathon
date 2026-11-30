@@ -89,3 +89,7 @@ Tests include financial math, period matching, indicator calculations, filtering
 Suggested screenshots: Dashboard, Stock screener with a preset, Watchlists, Company snapshot technicals, Chart studio, Options lab, Portfolio and Macro.
 
 Research and educational tool. Not investment advice. Not a recommendation to buy or sell any security.
+
+### DIG opening experience
+
+Home begins with an original spinning auger over textured earth, drilling into the light workspace and revealing “Work with the method of a real analyst.” It plays once per tab session. Use Replay intro to watch again, or Skip/Escape to enter immediately. The static home page links into the research dashboard. Motion preferences are respected. The same original drill mark brands the narrower sidebar.

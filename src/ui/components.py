@@ -34,10 +34,11 @@ def command_palette() -> None:
 
 def header(title: str,subtitle: str,home: bool=False) -> None:
     """Render the shared navigation and the keyboard-driven search bar."""
-    st.set_page_config(page_title=f'{"Dashboard" if home else title} | DIG',page_icon='D',layout='wide')
+    from src.ui.intro import drill_image, home_entrance
+    st.set_page_config(page_title=f'{"Dashboard" if home else title} | DIG',page_icon=str(ROOT/'assets/dig-drill.svg'),layout='wide')
     st.markdown(f'<style>{font_faces()+(ROOT/"assets/styles.css").read_text()}</style>',unsafe_allow_html=True)
     with st.sidebar:
-        st.markdown('<div class="dig-brand"><span class="brand-mark">D</span>DIG</div><div class="brand-caption">Dig beneath the price.</div>',unsafe_allow_html=True)
+        st.markdown(f'<div class="dig-brand"><span class="brand-mark"><img src="{drill_image()}" alt="DIG drill mark"/></span>DIG</div><div class="brand-caption">Dig beneath the price.</div>',unsafe_allow_html=True)
         links=[]
         for i,(route,label,page_title) in enumerate(PAGES):
             if i==0: links.append('<div class="nav-section">WORKSPACE</div>')
@@ -47,6 +48,9 @@ def header(title: str,subtitle: str,home: bool=False) -> None:
             links.append(f'<a href="{route}" target="_self"{current}>{label}</a>')
         st.markdown('<nav class="dig-nav" aria-label="Research navigation">'+''.join(links)+'</nav>',unsafe_allow_html=True)
         st.markdown('<div class="sidebar-note">Local research workspace<br>Daily prices · Annual filings<br>Saved lists stay on this computer.</div>',unsafe_allow_html=True)
+    if home:
+        home_entrance()
+        st.html('<div id="research-desk"></div>')
     a,b=st.columns([4,1])
     with a:
         if st.button('Search stocks, ETFs or tools',icon=':material/search:',shortcut='Mod+K',width='stretch',key='command_search'):

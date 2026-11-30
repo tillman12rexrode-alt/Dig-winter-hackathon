@@ -2,6 +2,13 @@
 
 Verified November 30, 2026 in the local GitHub Desktop checkout.
 
+## Cinematic home update
+
+- 35 tests pass after adding the entrance, original drill mark and smaller sidebar, including the command palette rerun and all nine offline page checks.
+- Browser verified replay, full-screen coverage, the earth-to-white transition, headline reveal, automatic dismissal, Skip, Escape, scroll unlock and the research-desk anchor.
+- The hero fits 850px desktop and 390px mobile views; mobile navigation collapse was checked and document width remains 390px.
+- Reduced-motion handling is implemented in JavaScript and CSS; it was not separately emulated in the browser.
+
 ## Executed checks
 
 - `pytest -q`: **35 passed**. Coverage includes options values, Greeks, parity and IV; SEC annual periods and provenance; price windows, Wilder RSI, filters with missing values, safe formulas and invalid inputs; portfolio cash and buy-and-hold calculations; SQLite workspace persistence; CSV/Excel/PDF output; and all nine Streamlit pages.

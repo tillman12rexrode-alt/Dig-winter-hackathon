@@ -1,5 +1,15 @@
 # DIG design
 
+## Cinematic entrance
+
+The home page now opens with a seven-second DIG sequence: procedurally textured earth, a rotating silver conical auger, a turn into the surface, an expanding reveal in the workspace color, and the line **Work with the method of a real analyst.** The white landing section remains after the animation, with the original drill mark, the Market → Sector → Stock → Price method, and a working link into the research dashboard.
+
+The auger is an original vector/Canvas construction inspired by the shape in the user-supplied reference. The reference image and its watermarks are not embedded. The sidebar uses the same drill mark and is narrowed from 220px to 176px.
+
+The entrance uses Streamlit's built-in v2 component lifecycle, with no animation package, external image request or data pipeline. It plays once per tab session, can be replayed, skips with its button or Escape, traps keyboard focus while active, restores focus and scrolling on dismissal, and bypasses motion for `prefers-reduced-motion`. Component unmount cancels the animation and removes listeners and the overlay.
+
+Visual checks: the full-screen earth and reveal, white landing, navigation and CTA were inspected in the browser. The hero was checked at 850px and 390px widths; mobile navigation collapses and the page has no horizontal overflow at 390px. See `screenshots/home-cinematic.png`, `screenshots/home-cinematic-mobile.png`, `screenshots/intro-earth.png` and `screenshots/intro-reveal.png`.
+
 Current direction: a simple light fintech research workspace. DIG identity and tagline: **Dig beneath the price.** The supplied dashboard image sets the composition and color direction; its branding, sample numbers and unrelated admin tools are not copied.
 
 ## Reference rules
