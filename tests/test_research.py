@@ -61,13 +61,13 @@ def test_buy_and_hold_uses_starting_weights_and_cash():
     assert portfolio_history(p,h,10000).tolist()==[10000.,11250.]
     assert portfolio_history(p,h.iloc[:0],10000).tolist()==[10000.,10000.]
 
-def test_exports_are_real_excel_and_pdf():
+def test_exports_are_real_workbook_and_pdf():
     from io import BytesIO
     from openpyxl import load_workbook
-    from src.ui.research import excel_bytes
+    from src.ui.research import workbook_bytes
     from src.ui.reports import snapshot_pdf
     frame=pd.DataFrame({'Note':['=1+1'],'Metric':[2.]},index=['AAPL'])
-    book=load_workbook(BytesIO(excel_bytes(frame)))
+    book=load_workbook(BytesIO(workbook_bytes(frame)))
     assert book['Research data']['B2'].data_type=='s'
     assert book['Research data']['B2'].value=='=1+1'
     assert 'Read me' in book.sheetnames

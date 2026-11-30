@@ -26,7 +26,9 @@ with left: chart(px.bar(frame.reset_index(),x='Composite',y='Sector',orientation
 with right:
     data=prices[list(SECTORS)].tail(253);chart(px.line(data/data.iloc[0]*100),"Sector performance / rebased to 100")
 st.subheader("Inside the sector")
-sector=st.selectbox('Sector',list(frame.index),format_func=lambda s:f'{s} / {SECTORS[s]}')
+from src.tour.state import selected_sector
+requested=selected_sector() if st.session_state.get('tour_active') else frame.index[0]
+sector=st.selectbox('Sector',list(frame.index),index=list(frame.index).index(requested),format_func=lambda s:f'{s} / {SECTORS[s]}',key='sector_members_'+requested)
 rows=[]
 for ticker in MEMBERS[sector]:
     rr=risk(prices[ticker],prices.SPY)

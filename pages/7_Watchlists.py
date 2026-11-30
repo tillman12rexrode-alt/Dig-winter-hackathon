@@ -26,7 +26,7 @@ if not lists: st.info('Create your first list to begin. Lists stay in this local
 if st.session_state.get('active_watchlist') not in lists: st.session_state.pop('active_watchlist',None)
 name=st.selectbox('Watchlist',list(lists),key='active_watchlist')
 config=lists[name]
-tickers=st.multiselect('List members',table.index.tolist(),default=[t for t in config.get('tickers',[]) if t in table.index],format_func=lambda t:f'{t} · {table.loc[t,"Company"]}',key='members_'+name)
+tickers=st.multiselect('List symbols',table.index.tolist(),default=[t for t in config.get('tickers',[]) if t in table.index],format_func=lambda t:f'{t} · {table.loc[t,"Company"]}',key='members_'+name)
 defaults=['Company','Price ($)','1D return (%)','1M return (%)','P/E','RSI 14','Annual volatility (%)']
 columns=st.multiselect('Visible columns',list(table.columns),default=[c for c in config.get('columns',defaults) if c in table],key='watch_columns_'+name)
 notes=st.text_area('Research notes',value=config.get('notes',''),key='watch_notes_'+name,height=80,max_chars=5000)
@@ -37,7 +37,7 @@ a,b,c=st.columns([1,1,2])
 with a: csv_download(view,'dig-watchlist','watch_csv')
 with b: st.download_button('Export list JSON',json.dumps({'name':name,'tickers':tickers,'columns':columns,'notes':notes},indent=2),file_name='dig-watchlist.json',mime='application/json')
 with c:
-    stock=st.selectbox('Inspect a member',tickers,index=None)
+    stock=st.selectbox('Inspect a symbol',tickers,index=None)
     if stock and st.button('Open research',key='watch_open'):
         if stock in {'SPY','XLK','XLF','XLV','XLE','XLI','XLY','XLP','XLU','XLB','XLRE','XLC'}: st.switch_page('pages/8_Charts.py',query_params={'ticker':stock})
         else: st.switch_page('pages/3_Stock.py',query_params={'ticker':stock})
@@ -54,7 +54,7 @@ except ValueError as e:
 if st.button('Save watchlist changes',type='primary',disabled=not valid):
     try:
         save_item('watchlist',name,{'tickers':tickers,'columns':columns,'notes':notes,'conditions':conditions.to_dict('records')})
-        st.success('Saved. Members, notes, columns and conditions will remain after restart.')
+        st.success('Saved. Symbols, notes, columns and conditions will remain after restart.')
     except ValueError as e: st.error(str(e))
 if tickers:
     st.subheader('Compare list performance')

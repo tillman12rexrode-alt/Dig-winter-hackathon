@@ -2,6 +2,18 @@
 
 Verified November 30, 2026 in the local GitHub Desktop checkout.
 
+## Guided Method verification
+
+- **66 tests pass** across the financial engines, all original pages and the new method. New checks cover all 20 coach steps and Skip at each step, Back and draft resume, market equality/staleness boundaries, common-date observations, exact score bands, missing inputs, nonpositive estimate bases, mismatched fiscal years, specialist-business masking, calendar cutoffs, record replacement and Markdown output.
+- Started the guide using the actual home button and navigated through **steps 1–20 in the browser** on Home, Macro, Portfolio, Sector rotation, Stock screener, Chart studio and Company snapshot. The real screens remained available below the coach.
+- Confirmed same-day SPY/SMA/VIX observations; the test snapshot used November 25, 2026. Confirmed the resulting Red label and 0.50 normal-size multiplier.
+- Left unavailable forward data blank. Confirmed “Estimates required”, an Incomplete sector verdict and no final score; recorded that no sector advanced. The available screener preset applied the Red beta requirement separately from missing manual requirements.
+- Retained one clearly labelled incomplete research example, recorded a company assessment, and downloaded a real Markdown summary. Read the downloaded file back: dates, source/as-of stamps, formatted observations, missing inputs and the unfinished Price stage are present. Empty draft event rows are excluded from calendar records and the readable summary.
+- Restarted the application, resumed at step 20 with the assessment intact, used Skip and confirmed the URL stayed on Company snapshot, resumed again and finished. Checked the saved rotation log, heat list and backlog directly in SQLite. Verified completion persisted and no phantom calendar events were saved.
+- Checked the coach's bordered layout in the browser. New steps scroll to the coach header below the fixed application header; editing does not force a scroll. The sidebar continuation control was adjusted to wrap by words. Source and teaching copy were searched for external-workflow and organisational references; library API names and legitimate sector constituents remain code/data concepts.
+- The verification-only method runs are removed after checks so the user starts with the new primary entry; existing watchlists, formulas and market data remain intact.
+- `pip check` reports no broken requirements. No new data pipeline or package dependency was introduced.
+
 ## Process message and compact sidebar update
 
 - All 35 tests pass. The home page now leads with “Research like an analyst” and Market → Sector → Stock → Price.
@@ -18,7 +30,7 @@ Verified November 30, 2026 in the local GitHub Desktop checkout.
 
 ## Executed checks
 
-- `pytest -q`: **35 passed**. Coverage includes options values, Greeks, parity and IV; SEC annual periods and provenance; price windows, Wilder RSI, filters with missing values, safe formulas and invalid inputs; portfolio cash and buy-and-hold calculations; SQLite workspace persistence; CSV/Excel/PDF output; and all nine Streamlit pages.
+- `pytest -q`: **35 passed**. Coverage includes options values, Greeks, parity and IV; SEC annual periods and provenance; price windows, Wilder RSI, filters with missing values, safe formulas and invalid inputs; portfolio cash and buy-and-hold calculations; SQLite workspace persistence; CSV/workbook/PDF output; and all nine Streamlit pages.
 - Automated page checks forbid outgoing socket connections and start with an empty market cache. Committed seeds hydrate 1,255 trading dates × 52 symbols, eight FRED series and annual SEC observations for 40 companies.
 - `pip check`: no broken requirements.
 - Launched `scripts/run_offline.py` with an empty temporary market cache and outbound Python connections blocked. The updated dashboard and 40-stock screener loaded in the browser; all nine pages also pass the automated blocked-network check.
@@ -27,7 +39,7 @@ Verified November 30, 2026 in the local GitHub Desktop checkout.
 - Used native Cmd+K to search MSFT and open Microsoft's company snapshot.
 - Compared AAPL and SPY in Chart studio, added SMA 50 and RSI 14, and saved the custom formula “Growth versus valuation”.
 - Restarted the main app process. Independently reopened SQLite and confirmed the 15-stock list, notes and custom formula survived; the restarted dashboard also displayed the saved list.
-- Read exported Excel files back with openpyxl and checked data, provenance notes and formula-like strings stored as text. Generated and visually inspected both pages of a branded company PDF, including the metric table and SEC source page.
+- Read exported workbook files back with openpyxl and checked data, provenance notes and formula-like strings stored as text. Generated and visually inspected both pages of a branded company PDF, including the metric table and SEC source page.
 - Inspected the final light dashboard and Chart studio in the browser. Screenshots are in `docs/screenshots/dashboard-light.jpg` and `docs/screenshots/chart-studio-light.jpg`.
 
 ## Scope and limits

@@ -12,6 +12,8 @@ from src.quant.research import indicators
 from src.quant.formulas import ALIASES,calculate_formula
 header('Chart studio','Compare assets, test indicators and build your own snapshot ratios.')
 prices,facts,table,rf=load_research()
+from src.tour.panel import render_method_chart
+render_method_chart()
 price_tab,macro_tab,formula_tab=st.tabs(['Prices & indicators','Macro comparison','Formula builder'])
 with price_tab:
     initial=st.query_params.get('ticker','AAPL')

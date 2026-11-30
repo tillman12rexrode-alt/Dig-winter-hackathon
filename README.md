@@ -25,7 +25,7 @@ Open the printed localhost URL. The app loads committed cached data without netw
 - **Stock screener:** 40 stocks, 48 metrics plus price, editable numeric rules, All/Any logic, sector/name filters, selectable columns, scatter plots and saved screens. Add results to a watchlist.
 - **Sector rotation:** the original 11-sector weighted z-score table, component values, return chart and member drilldown.
 - **Company snapshot:** searchable company profiles, valuation/growth/profitability/balance-sheet/risk groups, 27 technical/price metrics, annual fiscal-history table, peer comparisons, source links and PDF snapshots.
-- **Watchlists:** named persistent lists of the existing stocks and ETFs; editable members, notes, columns and Above/Below conditions. Compare list performance and export tables or JSON.
+- **Watchlists:** named persistent lists of the existing stocks and ETFs; editable symbols, notes, columns and Above/Below conditions. Compare list performance and export tables or JSON.
 - **Chart studio:** up to eight assets, adjusted prices/rebased prices/returns/relative-price ratios, SMA/EMA/Bollinger overlays, RSI/MACD, correlations, FRED comparison and a safe arithmetic formula builder with saved templates.
 - **Portfolio:** saved target-weight allocations, an illustrative buy-and-hold comparison against SPY, exposure/correlations, risk measures and the four DIG rule checks.
 - **Macro:** Treasury curve, spread/inversion, CPI, unemployment, VIX and real GDP growth, with FRED series IDs and observation dates.
@@ -78,13 +78,13 @@ External requests have timeouts and dated fallbacks. A 24-hour cache window limi
 
 ## Exports and design
 
-Table exports are CSV or styled Excel with a source-notes sheet. Company PDFs contain a one-year price plot, 48 metrics and filing provenance. Charts include Plotly PNG export. Formula-like text is kept as text in spreadsheet exports.
+Table exports are CSV or styled workbook with a source-notes sheet. Company PDFs contain a one-year price plot, 48 metrics and filing provenance. Charts include Plotly PNG export. Formula-like text is kept as text in spreadsheet exports.
 
 The light interface follows the supplied fintech dashboard reference with white panels and blue accents. Manrope and IBM Plex Mono are bundled with their font licenses for offline use. The earlier mining artwork remains in `assets/dig-mine.webp`; the current dashboard uses real data panels instead of a hero illustration. Asset history is in `docs/DESIGN.md`.
 
 ## Verification and screenshots
 
-Tests include financial math, period matching, indicator calculations, filtering/missing values, formula restrictions, saved workspace round trips, Excel/PDF outputs, portfolio history, and every page with network blocked and an empty market cache. Test workspaces are isolated from the user's saved research. See `VERIFICATION.md` for the current result.
+Tests include financial math, period matching, indicator calculations, filtering/missing values, formula restrictions, saved workspace round trips, workbook/PDF outputs, portfolio history, and every page with network blocked and an empty market cache. Test workspaces are isolated from the user's saved research. See `VERIFICATION.md` for the current result.
 
 Suggested screenshots: Dashboard, Stock screener with a preset, Watchlists, Company snapshot technicals, Chart studio, Options lab, Portfolio and Macro.
 
@@ -93,3 +93,14 @@ Research and educational tool. Not investment advice. Not a recommendation to bu
 ### DIG opening experience
 
 Home begins with an original spinning auger over textured earth, drilling into the light workspace and revealing “Research like an analyst” and the Market → Sector → Stock → Price process. It plays once per tab session. Use Replay intro to watch again, or Skip/Escape to enter immediately. The static home page links into the research dashboard. Motion preferences are respected. The drill keeps turning slowly on the home screen and pauses off-screen, in hidden tabs and for reduced motion. The same original drill mark brands the compact 128px sidebar.
+
+
+### Guided Method
+
+Choose **Start the guided method** on Home. The 20-step coach moves through the actual dashboard, Macro, Portfolio, Sectors, Screener, Charts and Company screens. Each step has an action, definitions, the reason for its place in the process, and a small record form. Back preserves entries; Skip ends the coach on the current page. Use Continue method to resume a saved draft, or Replay the guided method after completion or skipping.
+
+The coach teaches Market → Sector → Stock. Price is explicitly marked as not built. Estimate revisions, forward valuation, NTM figures, traded-volume checks and specialist-business measures need sourced manual inputs; missing evidence stays Incomplete. A sector score requires all seven comparable inputs. The existing price-based sector ranking remains separately labelled.
+
+Local SQLite tables `rotation_log`, `sector_heat_list`, `watchlist_backlog` and `catalyst_calendar` store phase records with research dates and source/as-of details. `tour_progress` stores resumable drafts. These tables live in the ignored personal workspace database. Saved method records and research-run history are available from Home, with a Markdown summary download. No additional feed, account or spreadsheet tracker is needed.
+
+Teaching copy and input specifications are in `content/method_steps.py`; calculations, navigation, records and the native coach panel are in `src/tour/`.

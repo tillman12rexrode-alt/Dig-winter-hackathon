@@ -8,6 +8,8 @@ from src.data.workspace import save_item
 from src.quant.research import filter_table
 header('Stock screener','Build a screen, compare the matches and keep a research shortlist.')
 prices,facts,table,rf=load_research()
+from src.tour.panel import screener_framework
+table,unsuitable,method_rules=screener_framework(table)
 saved=workspace_items('screen')
 PRESETS={
 'Explore all':[],
@@ -16,6 +18,7 @@ PRESETS={
 'Lower volatility':[{'Metric':'Annual volatility (%)','Operator':'<','Value':25.},{'Metric':'Beta','Operator':'<','Value':1.}],
 'Value ratios':[{'Metric':'P/E','Operator':'>','Value':0.},{'Metric':'P/E','Operator':'<','Value':25.}],
 }
+if method_rules is not None: PRESETS={'Guided method':method_rules,**PRESETS}
 left,right=st.columns([2,3])
 choice=left.selectbox('Start with a screen',list(PRESETS)+[f'Saved: {n}' for n in saved])
 config=saved[choice[7:]] if choice.startswith('Saved: ') else {'rules':PRESETS[choice]}
@@ -37,7 +40,10 @@ try: result=filter_table(base,rules.to_dict('records'),mode)
 except ValueError as e: st.warning(str(e));footer();st.stop()
 columns=st.multiselect('Table columns',list(table.columns),default=config.get('columns',['Company','Sector','Price ($)','1D return (%)','3M return (%)','P/E','Revenue growth (%)','Net margin (%)','RSI 14','Annual volatility (%)']),key='columns_'+choice)
 st.markdown(f'### {len(result)} matching stocks')
-st.dataframe(result[columns].style.format(precision=2,na_rep='N/A'),width='stretch',height=440)
+display=result[columns].copy()
+for metric in unsuitable:
+    if metric in display:display[metric]='Not applicable to this business type'
+st.dataframe(display.style.format(precision=2,na_rep='N/A'),width='stretch',height=440)
 a,b,c=st.columns([1,1,2])
 with a: csv_download(result[columns],'dig-screen','screen_csv')
 with b: add_to_watchlist(result.index.tolist(),'screen_watchlist')

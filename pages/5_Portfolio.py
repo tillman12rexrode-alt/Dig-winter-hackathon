@@ -1,4 +1,4 @@
-"""Saved paper allocations, historical illustrations and group rule checks."""
+"""Saved paper allocations, historical illustrations and allocation rule checks."""
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -41,7 +41,7 @@ beta=sum(weights[t]*metrics[t]['Beta'] for t in weights.index)
 cash=100-holdings.weight.sum()
 c=st.columns(3);c[0].metric('Portfolio beta',f'{beta:.2f}');c[1].metric('Annual volatility',f'{vol*100:.2f}%');c[2].metric('Cash weight',f'{cash:.1f}%')
 st.caption('Risk uses 252 daily returns and constant target weights. Cash has zero beta and volatility. Historical estimates are not loss limits.')
-performance,exposure,rules=st.tabs(['Performance illustration','Exposure & correlation','DIG rules'])
+performance,exposure,rules=st.tabs(['Performance illustration','Exposure & correlation','Allocation rules'])
 with performance:
     a,b=st.columns(2)
     period=a.selectbox('Historical window',['1M','3M','6M','1Y','5Y'],index=3)

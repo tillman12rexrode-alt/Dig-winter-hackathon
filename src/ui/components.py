@@ -48,8 +48,12 @@ def header(title: str,subtitle: str,home: bool=False) -> None:
             current=' aria-current="page"' if active else ''
             links.append(f'<a href="{route}" target="_self" aria-label="{label}" title="{label}"{current}>{compact_labels.get(route,label)}</a>')
         st.markdown('<nav class="dig-nav" aria-label="Research navigation">'+''.join(links)+'</nav>',unsafe_allow_html=True)
+        from src.tour.state import sidebar
+        sidebar()
         st.markdown('<div class="sidebar-note">Local research workspace<br>Daily prices · Annual filings<br>Saved lists stay on this computer.</div>',unsafe_allow_html=True)
-    if home:
+    from src.tour.state import init
+    init()
+    if home and not st.session_state.tour_active:
         home_entrance()
         st.html('<div id="research-desk"></div>')
     a,b=st.columns([4,1])
@@ -57,6 +61,12 @@ def header(title: str,subtitle: str,home: bool=False) -> None:
         if st.button('Search stocks, ETFs or tools',icon=':material/search:',shortcut='Mod+K',width='stretch',key='command_search'):
             command_palette()
     b.markdown('<div class="topbar-note">DIG Investing</div>',unsafe_allow_html=True)
+    from src.tour.panel import render_tour_panel
+    page={'Dashboard':'Home','Macro dashboard':'Macro','Portfolio & rules':'Portfolio','Sector screener':'Sectors','Stock screener':'Screener','Chart studio':'Charts','Stock research':'Stock'}.get(title,title)
+    render_tour_panel('Home' if home else page)
+    if home and not st.session_state.tour_active:
+        from src.tour.panel import render_saved_records
+        render_saved_records()
     if not home:
         st.title(title)
         st.caption(subtitle)

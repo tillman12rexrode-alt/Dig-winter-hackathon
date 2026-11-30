@@ -12,14 +12,20 @@ def drill_image() -> str:
 
 def entrance_component():
     """Introduce the analyst workflow, with a once-per-tab cinematic reveal."""
+    from src.tour import state
+    from content.method_steps import DISCLAIMER
+    state.init()
     mark = drill_image()
+    visited=st.session_state.tour_completed or st.session_state.tour_skipped
+    actions='<a class="dig-enter" href="#research-desk">Open research desk ↗</a>' if visited else '<button class="dig-enter dig-start-method" type="button">Start the guided method</button><button class="dig-replay dig-skip-method" type="button">Skip to workspace</button>'
     markup = f'''<section class="dig-home-hero" aria-label="Welcome to DIG">
       <div class="dig-hero-copy"><p class="dig-hero-brand">DIG / INVESTING</p>
       <h1>Research like<br>an analyst.</h1>
       <p class="dig-hero-method">Market <span>→</span> Sector <span>→</span> Stock <span>→</span> Price</p>
       <p class="dig-hero-description">Build a thesis through market context, sector comparisons, company research and valuation.</p>
-      <div class="dig-hero-actions"><a class="dig-enter" href="#research-desk">Open research desk <span aria-hidden="true">↗</span></a>
-      <button class="dig-replay" type="button">Replay intro</button></div>
+      <div class="dig-hero-actions">{actions}</div>
+      <p class="dig-method-disclaimer">{DISCLAIMER}</p>
+      <button class="dig-replay" type="button">Replay intro</button>
       </div>
       <div class="dig-hero-object"><canvas class="dig-hero-drill" hidden role="img" aria-label="Slowly rotating silver spiral drill"></canvas><img src="{mark}" alt="Original silver spiral drill, DIG's mark"/></div>
     </section>
@@ -35,4 +41,5 @@ def entrance_component():
 
 def home_entrance() -> None:
     """Mount the cinematic with Streamlit's component lifecycle and cleanup."""
-    entrance_component()(key='dig_cinematic_entrance')
+    from src.tour import state
+    entrance_component()(key='dig_cinematic_entrance',on_start_method_change=state.start,on_skip_method_change=state.skip)

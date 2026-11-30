@@ -160,6 +160,11 @@ export default function(component) {
   heroSize();heroDraw(performance.now());heroCanvas.hidden=false;hero.classList.add('dig-drill-live');
   heroResize.observe(hero);heroObserver.observe(hero);
   document.addEventListener('visibilitychange',visibility);
+  const startMethod=component.parentElement.querySelector('.dig-start-method');
+  const skipMethod=component.parentElement.querySelector('.dig-skip-method');
+  const beginMethod=()=>component.setTriggerValue('start_method',true);
+  const leaveMethod=()=>{component.setTriggerValue('skip_method',true);document.querySelector('#research-desk')?.scrollIntoView();};
+  startMethod?.addEventListener('click',beginMethod);skipMethod?.addEventListener('click',leaveMethod);
   skip.addEventListener('click',finish);replay?.addEventListener('click',play);
   const onResize = () => {if(running) resize();};
   const onReduced = () => {if(reduced.matches) finish();heroResume();};
@@ -175,6 +180,7 @@ export default function(component) {
     window.removeEventListener('resize',onResize);
     reduced.removeEventListener('change',onReduced);
     skip.removeEventListener('click',finish);replay?.removeEventListener('click',play);
+    startMethod?.removeEventListener('click',beginMethod);skipMethod?.removeEventListener('click',leaveMethod);
     root.remove();
   };
 }

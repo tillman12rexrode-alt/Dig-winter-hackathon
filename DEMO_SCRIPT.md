@@ -21,6 +21,9 @@ Use Cmd/Ctrl+K to open MSFT. Show Overview, Financials and Sources. Point to a m
 Compare AAPL with SPY, add SMA 50 and RSI 14, then show the custom formula builder. “We can explore relationships without hiding the calculation.”
 
 **85–90 seconds / Close**
-Point to the cached-data date and research disclaimer. “DIG is a research and learning workspace. Our thesis, written rules and group vote still drive the decision.”
+Point to the cached-data date and research disclaimer. “DIG is a research and learning workspace. The user records a thesis, checks the evidence and decides what needs more research.”
 
 For a longer demo, show sector component scores, the FRED macro dashboard and editable portfolio concentration checks.
+
+
+For the Guided Method demo, start from Home → Start the guided method. Show the four parts of the coach, confirm a market observation, and use Next to reach the real research page. Leave estimates empty to demonstrate Incomplete scoring. Show the phase-save confirmation, then the final Markdown summary and the explicit Price-stage limitation. Use Skip to demonstrate that the user stays on the current page and Continue method to resume.

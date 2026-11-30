@@ -4,12 +4,12 @@
 DIG Research turns scattered market data into a hands-on research desk: price options, compare sectors, inspect company filings and test portfolio rules, even offline.
 
 ## Inspiration
-We are three UC Santa Cruz students building DIG around monthly stock pitches, 2-of-3 votes and written exit rules. Our research was scattered across free websites and spreadsheets. We wanted a place to understand the numbers behind a pitch and question the assumptions together.
+DIG teaches a repeatable research method: Market → Sector → Stock → Price. Research scattered across websites and documents made it hard to check periods, sources and assumptions. We wanted a workspace that explains the sequence while the user works with the data.
 
 ## What it does
 The options laboratory prices European calls and puts, explains all five Greeks, solves implied volatility and plots multi-leg expiry profit. A dated FRED Treasury rate feeds the model, and every assumption stays editable.
 
-The sector screener compares 11 sectors with a transparent weighted z-score. Stock research combines price charts with annual SEC filing ratios and a small peer comparison. The macro page shows rates, inflation, unemployment and volatility. The portfolio page checks concentration and estimates historical risk for a hypothetical allocation. The home dashboard explains our Market → Sector → Stock → Price workflow and shows a research basket, sector performance and saved watchlists. A configurable stock screener exposes 48 metrics plus price, while Chart studio compares assets, technical indicators, macro series and safe arithmetic formulas. Named watchlists, screens, layouts and paper portfolios persist locally. Company tables export to CSV/Excel and snapshots export to branded PDFs.
+The sector screener compares 11 sectors with a transparent weighted z-score. Stock research combines price charts with annual SEC filing ratios and a small peer comparison. The macro page shows rates, inflation, unemployment and volatility. The portfolio page checks concentration and estimates historical risk for a hypothetical allocation. The home dashboard explains our Market → Sector → Stock → Price workflow and shows a research basket, sector performance and saved watchlists. A configurable stock screener exposes 48 metrics plus price, while Chart studio compares assets, technical indicators, macro series and safe arithmetic formulas. Named watchlists, screens, layouts and paper portfolios persist locally. Company tables export to CSV/workbook and snapshots export to branded PDFs.
 
 ## How we built it
 We used Python, Streamlit, Plotly and SQLite. The options formulas are pure Python functions using SciPy's normal distribution and Brent root solver. Sector scores combine momentum, relative strength, sample breadth and a volatility penalty.

@@ -41,8 +41,8 @@ def add_to_watchlist(tickers: list[str],key: str) -> None:
                 st.success(f'Saved {len(merged)} tickers to {name.strip()}.')
             except ValueError as e: st.error(str(e))
 
-def excel_bytes(frame: pd.DataFrame) -> bytes:
-    """Create an Excel table with formula-like text explicitly kept as text."""
+def workbook_bytes(frame: pd.DataFrame) -> bytes:
+    """Create a workbook table with formula-like text explicitly kept as text."""
     from openpyxl.styles import Font, PatternFill
     buffer=BytesIO()
     with pd.ExcelWriter(buffer,engine='openpyxl') as writer:
@@ -66,7 +66,7 @@ def excel_bytes(frame: pd.DataFrame) -> bytes:
     return buffer.getvalue()
 
 def csv_download(frame: pd.DataFrame,name: str,key: str) -> None:
-    """Offer the displayed dataset in CSV and styled Excel formats."""
+    """Offer the displayed dataset in CSV and styled workbook formats."""
     # Prefix formula-like strings so spreadsheet applications treat them as text.
     safe=frame.copy()
     for column in safe.select_dtypes(include=['object','string']).columns:
@@ -74,4 +74,4 @@ def csv_download(frame: pd.DataFrame,name: str,key: str) -> None:
     safe.index=safe.index.map(lambda v: "'"+v if isinstance(v,str) and v.startswith(('=','+','-','@')) else v)
     with st.popover('Export table',icon=':material/download:'):
         st.download_button('CSV',safe.to_csv().encode(),file_name=name+'.csv',mime='text/csv',key=key)
-        st.download_button('Excel',excel_bytes(frame),file_name=name+'.xlsx',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',key=key+'_xlsx')
+        st.download_button('Workbook (.xlsx)',workbook_bytes(frame),file_name=name+'.xlsx',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',key=key+'_xlsx')
