@@ -15,18 +15,19 @@ def entrance_component():
     mark = drill_image()
     markup = f'''<section class="dig-home-hero" aria-label="Welcome to DIG">
       <div class="dig-hero-copy"><p class="dig-hero-brand">DIG / INVESTING</p>
-      <h1>Work with the method<br>of a real analyst.</h1>
-      <p class="dig-hero-description">Dig beneath the price. Build your research from the market to the company.</p>
+      <h1>Research like<br>an analyst.</h1>
+      <p class="dig-hero-method">Market <span>→</span> Sector <span>→</span> Stock <span>→</span> Price</p>
+      <p class="dig-hero-description">Build a thesis through market context, sector comparisons, company research and valuation.</p>
       <div class="dig-hero-actions"><a class="dig-enter" href="#research-desk">Open research desk <span aria-hidden="true">↗</span></a>
       <button class="dig-replay" type="button">Replay intro</button></div>
-      <p class="dig-hero-method">Market <span>→</span> Sector <span>→</span> Stock <span>→</span> Price</p></div>
-      <div class="dig-hero-object"><img src="{mark}" alt="Original silver spiral drill, DIG's mark"/></div>
+      </div>
+      <div class="dig-hero-object"><canvas class="dig-hero-drill" hidden role="img" aria-label="Slowly rotating silver spiral drill"></canvas><img src="{mark}" alt="Original silver spiral drill, DIG's mark"/></div>
     </section>
     <div class="dig-intro" hidden role="dialog" aria-modal="true" aria-label="DIG cinematic introduction" tabindex="-1">
       <canvas class="dig-intro-canvas" aria-hidden="true"></canvas>
       <div class="dig-intro-brand">DIG<span>INVESTING</span></div>
       <button class="dig-intro-skip" type="button">Skip intro ↗</button>
-      <div class="dig-intro-message"><p>Dig beneath the price.</p><h2>Work with the method<br>of a real analyst.</h2></div>
+      <div class="dig-intro-message"><p>Market → Sector → Stock → Price</p><h2>Research like<br>an analyst.</h2></div>
     </div>'''
     return st.components.v2.component('dig_cinematic_entrance', html=markup,
         js=(ASSETS/'intro.js').read_text(), isolate_styles=False)

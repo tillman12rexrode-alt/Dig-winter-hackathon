@@ -53,7 +53,7 @@ export default function(component) {
     }
     pattern = ctx.createPattern(tile,'repeat');
   }
-  function drill(time, tilt, size, cx, cy) {
+  function drill(time, tilt, size, cx, cy, target = ctx) {
     const faces=[], turn=time*8.4, rz=Math.PI/4, ca=Math.cos(tilt), sa=Math.sin(tilt);
     function point(x,y,z) {
       const xx=x*ca+z*sa, zz=-x*sa+z*ca;
@@ -75,7 +75,7 @@ export default function(component) {
       add([ring(t,a,.78*t+.018),ring(t-.009,a,.78*t+.018),ring(u-.009,b,.78*u+.018),ring(u,b,.78*u+.018)],'#646b75');
     }
     faces.sort((a,b)=>b.depth-a.depth);
-    faces.forEach(({p,color})=>{ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();});
+    faces.forEach(({p,color})=>{target.beginPath();p.forEach(([x,y],i)=>i?target.lineTo(x,y):target.moveTo(x,y));target.closePath();target.fillStyle=color;target.fill();});
   }
   function render(now) {
     if (!running || !root.isConnected) {finish(); return;}
@@ -125,14 +125,51 @@ export default function(component) {
     root.focus({preventScroll:true});document.addEventListener('keydown',keyboard);
     started=performance.now();previous=0;frame=requestAnimationFrame(render);
   }
+  const hero = component.parentElement.querySelector('.dig-hero-object');
+  const heroCanvas = hero.querySelector('.dig-hero-drill');
+  const heroCtx = heroCanvas.getContext('2d');
+  let heroFrame, heroPrevious = 0, heroVisible = false, heroAngle = 0, heroW = 0, heroH = 0;
+  function heroSize() {
+    const box = hero.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1,1.5);
+    heroW = box.width;heroH = box.height;
+    heroCanvas.width = heroW*dpr;heroCanvas.height = heroH*dpr;
+    heroCtx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function heroDraw(now) {
+    heroFrame = null;
+    if (!hero.isConnected) return;
+    const elapsed = heroPrevious ? Math.min(now-heroPrevious,100) : 0;
+    if (elapsed >= 40 || !heroPrevious) {
+      if (!reduced.matches && !running && !document.hidden) heroAngle += elapsed*.00026;
+      heroPrevious = now;
+      heroCtx.clearRect(0,0,heroW,heroH);
+      drill(heroAngle/8.4,.98,Math.min(heroW*.37,heroH*.32),heroW*.5,heroH*.48,heroCtx);
+    }
+    if (heroVisible && !reduced.matches && !document.hidden) heroFrame=requestAnimationFrame(heroDraw);
+  }
+  function heroResume() {
+    cancelAnimationFrame(heroFrame);heroPrevious=0;
+    heroDraw(performance.now());
+  }
+  const heroResize = new ResizeObserver(() => {heroSize();heroResume();});
+  const heroObserver = new IntersectionObserver(entries => {
+    heroVisible=entries[0].isIntersecting;
+    if (heroVisible) heroResume();else cancelAnimationFrame(heroFrame);
+  });
+  const visibility = () => {if (document.hidden) cancelAnimationFrame(heroFrame);else if(heroVisible) heroResume();};
+  heroSize();heroDraw(performance.now());heroCanvas.hidden=false;hero.classList.add('dig-drill-live');
+  heroResize.observe(hero);heroObserver.observe(hero);
+  document.addEventListener('visibilitychange',visibility);
   skip.addEventListener('click',finish);replay?.addEventListener('click',play);
   const onResize = () => {if(running) resize();};
-  const onReduced = () => {if(reduced.matches) finish();};
+  const onReduced = () => {if(reduced.matches) finish();heroResume();};
   window.addEventListener('resize',onResize);
   reduced.addEventListener('change',onReduced);
   if (!readSeen()) play();
   return () => {
-    cancelAnimationFrame(frame);running=false;
+    cancelAnimationFrame(frame);cancelAnimationFrame(heroFrame);running=false;
+    heroResize.disconnect();heroObserver.disconnect();
+    document.removeEventListener('visibilitychange',visibility);
     document.documentElement.classList.remove('dig-intro-playing');
     document.removeEventListener('keydown',keyboard);
     window.removeEventListener('resize',onResize);

@@ -65,3 +65,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 @media(prefers-reduced-motion:reduce){.dig-intro{display:none!important}.dig-hero-object img{transform:none}.dig-replay{display:none}}
 /* Streamlit reserves 999990/999991 for its header/sidebar; the intro sits above both. */
 .dig-intro{z-index:1000000}.dig-nav a{white-space:nowrap;font-size:10.5px}
+
+/* Compact labelled rail; full tool names remain available to assistive technology and on hover. */
+[data-testid="stSidebar"]{min-width:128px;max-width:128px;width:128px!important}
+[data-testid="stSidebarUserContent"]{padding:1rem .35rem!important}
+.dig-brand{font-size:21px;gap:2px}.brand-mark{width:32px;height:32px}.brand-caption{display:none}
+.dig-nav a{font-size:11px;padding:9px 6px}.nav-section{font-size:8px;margin:18px 6px 7px;letter-spacing:.04em}
+.sidebar-note{display:none}
+.dig-hero-method{font-size:clamp(13px,1.5vw,19px);font-weight:500;letter-spacing:-.02em;margin:0 0 22px;color:#344054;white-space:nowrap}
+.dig-hero-method span{padding:0 6px;color:#667085}.dig-hero-description{max-width:370px;margin-bottom:30px}
+.dig-hero-drill{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(12px 30px 22px rgba(20,28,44,.10));pointer-events:none}
+.dig-hero-drill[hidden]{display:none}.dig-drill-live img{visibility:hidden}
+@media(max-width:760px){.dig-hero-method{font-size:13px;margin:0 0 20px}.dig-hero-method span{padding:0 4px}.dig-home-hero h1{font-size:42px!important}}

@@ -39,13 +39,14 @@ def header(title: str,subtitle: str,home: bool=False) -> None:
     st.markdown(f'<style>{font_faces()+(ROOT/"assets/styles.css").read_text()}</style>',unsafe_allow_html=True)
     with st.sidebar:
         st.markdown(f'<div class="dig-brand"><span class="brand-mark"><img src="{drill_image()}" alt="DIG drill mark"/></span>DIG</div><div class="brand-caption">Dig beneath the price.</div>',unsafe_allow_html=True)
+        compact_labels={'/Screener':'Screener','/Sectors':'Sectors','/Stock':'Companies','/Charts':'Charts','/Macro':'Macro','/Options':'Options'}
         links=[]
         for i,(route,label,page_title) in enumerate(PAGES):
             if i==0: links.append('<div class="nav-section">WORKSPACE</div>')
             if i==2: links.append('<div class="nav-section">RESEARCH</div>')
             active=home if route=='/' else title==page_title
             current=' aria-current="page"' if active else ''
-            links.append(f'<a href="{route}" target="_self"{current}>{label}</a>')
+            links.append(f'<a href="{route}" target="_self" aria-label="{label}" title="{label}"{current}>{compact_labels.get(route,label)}</a>')
         st.markdown('<nav class="dig-nav" aria-label="Research navigation">'+''.join(links)+'</nav>',unsafe_allow_html=True)
         st.markdown('<div class="sidebar-note">Local research workspace<br>Daily prices · Annual filings<br>Saved lists stay on this computer.</div>',unsafe_allow_html=True)
     if home:

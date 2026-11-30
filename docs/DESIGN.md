@@ -2,9 +2,11 @@
 
 ## Cinematic entrance
 
-The home page now opens with a seven-second DIG sequence: procedurally textured earth, a rotating silver conical auger, a turn into the surface, an expanding reveal in the workspace color, and the line **Work with the method of a real analyst.** The white landing section remains after the animation, with the original drill mark, the Market → Sector → Stock → Price method, and a working link into the research dashboard.
+The home page now opens with a seven-second DIG sequence: procedurally textured earth, a rotating silver conical auger, a turn into the surface, an expanding reveal in the workspace color, and the line **Research like an analyst.** with **Market → Sector → Stock → Price** prominent in both the reveal and home page. The white landing section remains after the animation, with the original drill mark, the Market → Sector → Stock → Price method, and a working link into the research dashboard.
 
-The auger is an original vector/Canvas construction inspired by the shape in the user-supplied reference. The reference image and its watermarks are not embedded. The sidebar uses the same drill mark and is narrowed from 220px to 176px.
+The auger is an original vector/Canvas construction inspired by the shape in the user-supplied reference. The reference image and its watermarks are not embedded. The sidebar uses the same drill mark and is narrowed from 220px to 128px, with concise visible labels and full accessible names.
+
+After the entrance, the same auger mesh turns slowly on the home page (about one revolution every 24 seconds). Its loop pauses when outside the viewport, while the tab is hidden, or when reduced motion is requested. The original SVG remains the fallback if the canvas cannot initialize. Current home preview: `screenshots/home-analyst-process.png`.
 
 The entrance uses Streamlit's built-in v2 component lifecycle, with no animation package, external image request or data pipeline. It plays once per tab session, can be replayed, skips with its button or Escape, traps keyboard focus while active, restores focus and scrolling on dismissal, and bypasses motion for `prefers-reduced-motion`. Component unmount cancels the animation and removes listeners and the overlay.
 

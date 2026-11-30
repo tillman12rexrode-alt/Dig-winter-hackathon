@@ -2,6 +2,13 @@
 
 Verified November 30, 2026 in the local GitHub Desktop checkout.
 
+## Process message and compact sidebar update
+
+- All 35 tests pass. The home page now leads with “Research like an analyst” and Market → Sector → Stock → Price.
+- Browser confirmed the sidebar measures 128px and all nine destinations retain full accessible names.
+- Visually checked two distinct frames of the slowly rotating home drill after the intro was dismissed.
+- Checked the updated hero at 850px desktop and 390px mobile; no horizontal page overflow at 390px.
+
 ## Cinematic home update
 
 - 35 tests pass after adding the entrance, original drill mark and smaller sidebar, including the command palette rerun and all nine offline page checks.
