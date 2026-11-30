@@ -20,3 +20,15 @@ def test_zscore_and_weights():
     s=score_sectors(p)
     assert len(s)==11 and s.Composite.notna().all()
     assert np.allclose(s.Composite,.35*s.Momentum_z+.25*s.Relative_strength_z+.2*s.Breadth_z-.2*s.Volatility_z)
+
+from src.quant.portfolio import validate_holdings,compliance
+from src.quant.fundamentals import peer_percentile
+
+def test_portfolio_rules_and_validation():
+    h=pd.DataFrame({'ticker':['AAPL','MSFT','NVDA'],'weight':[25.,25.,10.]})
+    valid=validate_holdings(h)
+    assert compliance(valid,{'AAPL':3,'MSFT':3,'NVDA':3})['Sector ≤50%']=='FAIL'
+    assert compliance(valid,{})['Market cap ≥$2B (proxy)']=='UNKNOWN'
+    with pytest.raises(ValueError): validate_holdings(pd.DataFrame({'ticker':['AAPL','AAPL'],'weight':[20,20]}))
+    with pytest.raises(ValueError): validate_holdings(pd.DataFrame({'ticker':['AAPL'],'weight':[101]}))
+    assert peer_percentile(10,[5,15])[0]==50
